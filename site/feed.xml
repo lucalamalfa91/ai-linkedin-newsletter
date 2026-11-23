@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Structured Outputs vs Tool Use: Pick the Right Abstraction</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-abstraction.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-abstraction.html</guid>
+    <pubDate>Mon, 23 Nov 2026 15:44:27 +0000</pubDate>
+    <description>Two ways to make LLMs machine-readable — they're not interchangeable, and choosing wrong costs you.</description>
+    <category>structured-outputs</category><category>tool-use</category><category>agents</category><category>reliability</category><category>mcp</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/structured-outputs-vs-tool-use-pick-the-right-abstraction-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Prompt Caching: How to Stop Paying for the Same Tokens Twice</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-how-to-stop-paying-for-the-same-tokens-twice-2.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-how-to-stop-paying-for-the-same-tokens-twice-2.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Wed, 14 Oct 2026 09:57:17 +0000</pubDate>
     <description>Most teams treat prompt caching as a nice-to-have optimization. They have it exactly backwards.</description>
     <category>prompt-caching</category><category>cost-optimization</category><category>llm-infrastructure</category><category>architecture</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-caching-is-not-a-feature-it-is-a-design-constraint-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>RAG: What It Actually Takes to Make Retrieval Work</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/rag-what-it-actually-takes-to-make-retrieval-work.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/rag-what-it-actually-takes-to-make-retrieval-work.html</guid>
-    <pubDate>Tue, 13 Oct 2026 12:30:23 +0000</pubDate>
-    <description>A systematic look at how Retrieval-Augmented Generation works, where it breaks, and how to build it right.</description>
-    <category>rag</category><category>retrieval</category><category>vector-search</category><category>llm</category><category>enterprise-ai</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/rag-what-it-actually-takes-to-make-retrieval-work-hero.png" type="image/png"/>
   </item>
 </channel></rss>

@@ -6574,5 +6574,84 @@
       "source": "Latent Space"
     },
     "og_image": "prompt-caching-how-to-stop-paying-for-the-same-tokens-twice-2-hero.png"
+  },
+  {
+    "slug": "structured-outputs-vs-tool-use-pick-the-right-abstraction",
+    "title": "Structured Outputs vs Tool Use: Pick the Right Abstraction",
+    "dek": "Two ways to make LLMs machine-readable — they're not interchangeable, and choosing wrong costs you.",
+    "date": "2026-11-23",
+    "published_at": "2026-11-23T15:44:27.891640+00:00",
+    "technique": "Structured Outputs & Tool Use",
+    "archetype": "comparison",
+    "skin": "side-by-side",
+    "tags": [
+      "structured-outputs",
+      "tool-use",
+      "agents",
+      "reliability",
+      "mcp"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Here's a distinction that gets collapsed too often in practice: structured outputs and tool use are not the same thing dressed up differently. Structured outputs mean you constrain the model's response to a specific schema — JSON, typed fields, enumerated values. Tool use means you give the model a callable interface and let it decide when and how to invoke it. The first is about <em>what the model returns</em>. The second is about <em>what the model can do</em>. Mixing up which one you need is how you end up with an agent that serializes beautifully but never actually fetches the data it was supposed to fetch.</p><p>In practice I reach for structured outputs when the downstream system owns the schema and the model's job is to populate it — extracting entities from a contract, classifying a support ticket, turning a paragraph into a typed record. I reach for tool use when the model needs to reach outside itself to complete the task — querying a database, calling an API, running a calculation it can't do reliably in its head. The line isn't always clean, but asking \"does the model need to <em>act</em> or just <em>describe</em>?\" gets you there most of the time.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Tool-use and structured-output recipes (calculators, SQL, customer service agents)."
+        },
+        "usage_note": "I use Claude's cookbook recipes when I need a working baseline fast — the structured output examples show exactly how to enforce schema compliance without wrapping everything in fragile regex.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\nimport json\n\nclient = anthropic.Anthropic()\n\nschema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"company\": {\"type\": \"string\"},\n        \"contract_value\": {\"type\": \"number\"},\n        \"currency\": {\"type\": \"string\", \"enum\": [\"CHF\", \"EUR\", \"USD\"]},\n        \"expiry_date\": {\"type\": \"string\", \"format\": \"date\"}\n    },\n    \"required\": [\"company\", \"contract_value\", \"currency\", \"expiry_date\"]\n}\n\nresponse = client.messages.create(\n    model=\"claude-opus-4-5\",\n    max_tokens=512,\n    tools=[{\n        \"name\": \"extract_contract_fields\",\n        \"description\": \"Extract structured fields from a contract excerpt.\",\n        \"input_schema\": schema\n    }],\n    tool_choice={\"type\": \"tool\", \"name\": \"extract_contract_fields\"},\n    messages=[{\n        \"role\": \"user\",\n        \"content\": \"Acme GmbH signed a service agreement worth 120,000 EUR, expiring on 2026-03-31.\"\n    }]\n)\n\nresult = response.content[0].input\nprint(json.dumps(result, indent=2))"
+        },
+        "example_output": "{\n  \"company\": \"Acme GmbH\",\n  \"contract_value\": 120000,\n  \"currency\": \"EUR\",\n  \"expiry_date\": \"2026-03-31\"\n}"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Notice what just happened: I used a tool definition to enforce a schema, but the model never actually \"called\" anything external. That's a legitimate pattern — tool definitions are the cleanest way to get typed, validated output from Claude, even when there's no real tool on the other end. The <code>tool_choice: {type: tool, name: ...}</code> parameter forces the model into the schema rather than letting it narrate around it. It's a structured output technique wearing tool-use syntax. Fine. What's not fine is using this same pattern when the model genuinely needs to retrieve live data — at that point you need real tool dispatch, not schema coercion.</p><p>The MCP example below is a different animal entirely. Here the model is handed a registry of actual callable servers — a filesystem tool, a database tool, whatever you've wired up — and it decides at runtime which ones to invoke and in what order. The schema is still there, but it's describing the interface to a real side effect, not just the shape of a return value. The failure modes shift accordingly: now you're debugging why the model called the wrong tool, or called the right tool with a hallucinated argument, rather than why a field came back as a string instead of a number.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Structured Outputs vs Tool Use",
+        "image": "structured-outputs-vs-tool-use-pick-the-right-abstraction-diagram-1.png",
+        "alt": "Comparison: Aspect, Structured Outputs, Tool Use"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "modelcontextprotocol/servers",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "note": "Reference MCP server implementations that expose tools to LLMs."
+        },
+        "usage_note": "When I'm wiring up a real agent I use MCP reference servers as the scaffolding — they handle the protocol plumbing so I can focus on which tools the model actually needs access to.",
+        "code_example": {
+          "language": "python",
+          "code": "import asyncio\nfrom mcp import ClientSession, StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nserver_params = StdioServerParameters(\n    command=\"npx\",\n    args=[\"-y\", \"@modelcontextprotocol/server-filesystem\", \"/tmp/project\"]\n)\n\nasync def run_agent_turn(user_query: str):\n    async with stdio_client(server_params) as (read, write):\n        async with ClientSession(read, write) as session:\n            await session.initialize()\n\n            tools = await session.list_tools()\n            tool_schemas = [\n                {\"name\": t.name, \"description\": t.description,\n                 \"input_schema\": t.inputSchema}\n                for t in tools.tools\n            ]\n\n            import anthropic\n            client = anthropic.Anthropic()\n            response = client.messages.create(\n                model=\"claude-opus-4-5\",\n                max_tokens=1024,\n                tools=tool_schemas,\n                messages=[{\"role\": \"user\", \"content\": user_query}]\n            )\n\n            for block in response.content:\n                if block.type == \"tool_use\":\n                    result = await session.call_tool(block.name, block.input)\n                    print(f\"Tool: {block.name}\")\n                    print(f\"Result: {result.content[0].text[:200]}\")\n\nasyncio.run(run_agent_turn(\"List the Python files in the project root.\"))"
+        },
+        "example_output": "Tool: list_directory\nResult: [\n  {\"name\": \"main.py\", \"type\": \"file\"},\n  {\"name\": \"config.py\", \"type\": \"file\"},\n  {\"name\": \"utils.py\", \"type\": \"file\"}\n]"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The practical takeaway: default to structured outputs for anything where the model is a transformation step in a pipeline you control. Move to tool use only when the model needs information or capabilities it can't derive from the context window alone. Mixing both in the same system is normal — an agent might use tool use to fetch a document and structured outputs to extract fields from it — but keep the boundary explicit in your code, not implicit in your prompts. When something breaks, you'll want to know immediately whether the model failed to retrieve or failed to parse.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "diagram",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "Select Styling Specimens",
+      "url": "https://simonwillison.net/2026/Nov/22/select-styling/",
+      "source": "Simon Willison"
+    },
+    "og_image": "structured-outputs-vs-tool-use-pick-the-right-abstraction-hero.png"
   }
 ]
