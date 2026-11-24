@@ -6653,5 +6653,53 @@
       "source": "Simon Willison"
     },
     "og_image": "structured-outputs-vs-tool-use-pick-the-right-abstraction-hero.png"
+  },
+  {
+    "slug": "mcp-is-not-a-plugin-system-stop-treating-it-like-one",
+    "title": "MCP Is Not a Plugin System. Stop Treating It Like One.",
+    "dek": "Most teams are wiring MCP wrong because they've misread what the protocol actually solves.",
+    "date": "2026-11-24",
+    "published_at": "2026-11-24T15:34:44.790700+00:00",
+    "technique": "Model Context Protocol (MCP)",
+    "archetype": "contrarian-take",
+    "skin": "quote-early",
+    "tags": [
+      "mcp",
+      "agents",
+      "tool-use",
+      "architecture",
+      "context"
+    ],
+    "blocks": [
+      {
+        "type": "callout",
+        "label": "The misread that's costing teams weeks",
+        "html": "<p>MCP is a context delivery protocol. It is not a plugin registry, not a function-calling wrapper, not a way to give your chatbot more tools. The moment you treat it like any of those things, you start building the wrong abstractions on top of it — and you feel that pain about three weeks into the project.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Every week I see another architecture diagram where MCP servers are drawn as little tool boxes hanging off an agent. Arrows point from the model to a box labeled \"Jira MCP\" or \"Confluence MCP\" and back. The diagram looks clean. The implementation is a mess. That's because the diagram is lying about what MCP actually is.</p><p>The protocol's job is to give a model structured access to <em>context</em> — documents, state, data that lives outside the model's weights. Tools are one mechanism for that. But if all you're doing is wrapping REST calls in an MCP server so your agent can \"call Jira,\" you have added a layer of indirection that buys you almost nothing over plain function calling. You've also made debugging harder, because now there's a process boundary between your agent runtime and your integration logic, and when something breaks you're grepping logs in two places instead of one.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Where MCP actually earns its complexity is in the resource and prompt primitives — the parts almost nobody talks about. A well-designed MCP server doesn't just expose actions; it exposes <em>context surfaces</em>. A code repository server that lets the model navigate a file tree, pull specific files, and read recent git history is doing something qualitatively different from a server that just wraps a \"create PR\" endpoint. The first one changes what the model can reason about. The second one just automates a click.</p><p>The distinction matters because it changes how you scope your servers. One server per SaaS tool is almost always the wrong decomposition. One server per context domain — codebase, customer data, internal knowledge — is usually right. That boundary decision is architectural, not cosmetic. Get it wrong early and you end up with a tangle of servers that each know a little about everything, and a model that can't build a coherent picture of anything.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>I'm not arguing MCP is overengineered or that you shouldn't use it. For multi-agent systems where different agents need to share context without sharing memory, it's one of the cleaner solutions available right now. The reference server implementations at <code>modelcontextprotocol/servers</code> are worth reading not to copy-paste, but to understand how Anthropic's own team thinks about the resource-versus-tool boundary. Most of the community servers in that repo make the same mistake I described above — they're tool wrappers — but the filesystem and git servers are the ones to study. They show what it looks like when you actually design around context delivery. Read those, then go back and look at your own server design. The question to ask is not \"what can my agent do through this server\" but \"what can my agent <em>know</em> through this server.\" That single reframe will change most of the MCP architectures I've seen in client engagements this year.</p>"
+      }
+    ],
+    "block_signature": [
+      "callout",
+      "prose",
+      "prose",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "GLM-5.4: Toward Generalized Coding with Our First Loop Transformer",
+      "url": "https://simonwillison.net/2026/Nov/23/glm-54/",
+      "source": "Simon Willison"
+    },
+    "og_image": "mcp-is-not-a-plugin-system-stop-treating-it-like-one-hero.png"
   }
 ]

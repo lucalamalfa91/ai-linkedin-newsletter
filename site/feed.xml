@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>MCP Is Not a Plugin System. Stop Treating It Like One.</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/mcp-is-not-a-plugin-system-stop-treating-it-like-one.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/mcp-is-not-a-plugin-system-stop-treating-it-like-one.html</guid>
+    <pubDate>Tue, 24 Nov 2026 15:34:44 +0000</pubDate>
+    <description>Most teams are wiring MCP wrong because they've misread what the protocol actually solves.</description>
+    <category>mcp</category><category>agents</category><category>tool-use</category><category>architecture</category><category>context</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/mcp-is-not-a-plugin-system-stop-treating-it-like-one-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Structured Outputs vs Tool Use: Pick the Right Abstraction</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-abstraction.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-abstraction.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Thu, 15 Oct 2026 09:39:26 +0000</pubDate>
     <description>Two ways to constrain what an LLM returns — they solve different problems, and conflating them costs you.</description>
     <category>structured-outputs</category><category>tool-use</category><category>agents</category><category>reliability</category><category>mcp</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/structured-outputs-vs-tool-use-choosing-the-right-contract-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Prompt Caching Is Not a Feature. It Is a Design Constraint.</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-is-not-a-feature-it-is-a-design-constraint.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-is-not-a-feature-it-is-a-design-constraint.html</guid>
-    <pubDate>Wed, 14 Oct 2026 09:57:17 +0000</pubDate>
-    <description>Most teams treat prompt caching as a nice-to-have optimization. They have it exactly backwards.</description>
-    <category>prompt-caching</category><category>cost-optimization</category><category>llm-infrastructure</category><category>architecture</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-caching-is-not-a-feature-it-is-a-design-constraint-hero.png" type="image/png"/>
   </item>
 </channel></rss>
