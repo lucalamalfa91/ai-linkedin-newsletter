@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>How to Build an Evaluation Pipeline Before You Ship an LLM Feature</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature.html</guid>
+    <pubDate>Wed, 25 Nov 2026 15:19:58 +0000</pubDate>
+    <description>A concrete, step-by-step approach to testing LLM outputs so you catch regressions before your users do.</description>
+    <category>evaluation</category><category>testing</category><category>rag</category><category>reliability</category><category>llm-ops</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>MCP Is Not a Plugin System. Stop Treating It Like One.</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/mcp-is-not-a-plugin-system-stop-treating-it-like-one.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/mcp-is-not-a-plugin-system-stop-treating-it-like-one.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Fri, 16 Oct 2026 09:32:16 +0000</pubDate>
     <description>Model Context Protocol gives agents a standard way to call tools — here's how to set it up without the confusion.</description>
     <category>mcp</category><category>agents</category><category>tool-use</category><category>integration</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-wire-your-ai-agent-to-the-real-world-with-mcp-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Structured Outputs vs Tool Use: Choosing the Right Contract</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-choosing-the-right-contract.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-choosing-the-right-contract.html</guid>
-    <pubDate>Thu, 15 Oct 2026 09:39:26 +0000</pubDate>
-    <description>Two ways to constrain what an LLM returns — they solve different problems, and conflating them costs you.</description>
-    <category>structured-outputs</category><category>tool-use</category><category>agents</category><category>reliability</category><category>mcp</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/structured-outputs-vs-tool-use-choosing-the-right-contract-hero.png" type="image/png"/>
   </item>
 </channel></rss>

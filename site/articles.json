@@ -6701,5 +6701,101 @@
       "source": "Simon Willison"
     },
     "og_image": "mcp-is-not-a-plugin-system-stop-treating-it-like-one-hero.png"
+  },
+  {
+    "slug": "how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature",
+    "title": "How to Build an Evaluation Pipeline Before You Ship an LLM Feature",
+    "dek": "A concrete, step-by-step approach to testing LLM outputs so you catch regressions before your users do.",
+    "date": "2026-11-25",
+    "published_at": "2026-11-25T15:19:58.139681+00:00",
+    "technique": "LLM Evaluation & Testing",
+    "archetype": "how-to",
+    "skin": "checklist",
+    "tags": [
+      "evaluation",
+      "testing",
+      "rag",
+      "reliability",
+      "llm-ops"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most teams write the prompt, demo it to stakeholders, and ship. Evaluation is an afterthought — something you do after users start complaining. That order needs to flip. If you don't have a test suite before you deploy, you have no baseline, and without a baseline you can't tell whether your next prompt change helped or hurt.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "LLM Evaluation Pipeline",
+        "image": "how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature-diagram-1.png",
+        "alt": "Define test cases → Run LLM system → Score outputs → Compare baselines → Gate or ship"
+      },
+      {
+        "type": "list",
+        "heading": "Five rules I follow when building an eval suite",
+        "items": [
+          {
+            "title": "Write test cases before you write prompts",
+            "detail": "Define what 'correct' looks like first. It forces precision about what the system is actually supposed to do."
+          },
+          {
+            "title": "Use at least three scorer types",
+            "detail": "Exact match for structured outputs, embedding similarity for semantic correctness, and an LLM-as-judge for open-ended quality. No single scorer covers everything."
+          },
+          {
+            "title": "Store every run with its inputs and metadata",
+            "detail": "Model version, prompt hash, temperature — all of it. You'll need to diff two runs six weeks from now and you won't remember what changed."
+          },
+          {
+            "title": "Set a numeric threshold, not a vibe check",
+            "detail": "Pick a minimum acceptable score per metric before the run. Failing to define the bar in advance means you'll rationalize bad results as 'close enough'."
+          },
+          {
+            "title": "Re-run evals on every prompt or model change",
+            "detail": "Treat it like a CI pipeline. A change that improves one metric while silently degrading another is the most common failure mode I see in production."
+          }
+        ]
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "openai/evals",
+          "url": "https://github.com/openai/evals",
+          "note": "Framework and open registry of benchmarks for evaluating LLM systems."
+        },
+        "usage_note": "I use openai/evals to register a benchmark once and then run it against any model or prompt variant — the YAML-based spec keeps the test definition separate from the code.",
+        "code_example": {
+          "language": "yaml",
+          "code": "# evals/my_summarizer.yaml\nid: my_summarizer\ndescription: Tests factual accuracy of document summaries\nmetrics:\n  - accuracy\n\nsamples_jsonl: data/summarizer_samples.jsonl\n\neval_class: evals.elsuite.basic.match:Match\nargs:\n  samples_jsonl: data/summarizer_samples.jsonl\n  num_few_shot: 0\n\n# Run with:\n# oaieval gpt-4o my_summarizer"
+        },
+        "example_output": "Starting run: my_summarizer\nTotal samples: 120\nAccuracy: 0.847\nFailed cases logged to: /tmp/evallogs/my_summarizer_20240611_143201\nRun complete."
+      },
+      {
+        "type": "list",
+        "heading": "What to do when a metric drops in CI",
+        "items": [
+          {
+            "title": "Isolate whether it's retrieval or generation",
+            "detail": "If context_recall is fine but faithfulness drops, the retriever isn't the problem — the model is hallucinating against good context."
+          },
+          {
+            "title": "Check if the test data has drifted",
+            "detail": "Sometimes the eval itself is wrong. A ground-truth answer that no longer reflects the real expected output will manufacture false failures."
+          },
+          {
+            "title": "Don't average away failure clusters",
+            "detail": "A 0.84 overall score can hide a 0.40 score on a specific document type or question category. Always slice by input type before making a call."
+          }
+        ]
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "diagram",
+      "list",
+      "code_project",
+      "list"
+    ],
+    "inspired_by": null,
+    "og_image": "how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature-hero.png"
   }
 ]
