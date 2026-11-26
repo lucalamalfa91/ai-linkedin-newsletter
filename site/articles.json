@@ -6797,5 +6797,52 @@
     ],
     "inspired_by": null,
     "og_image": "how-to-build-an-evaluation-pipeline-before-you-ship-an-llm-feature-hero.png"
+  },
+  {
+    "slug": "validate-what-the-model-returns-before-your-app-sees-it",
+    "title": "Validate What the Model Returns Before Your App Sees It",
+    "dek": "Output validation is boring infrastructure — until the day your app ships a hallucinated IBAN to a client.",
+    "date": "2026-11-26",
+    "published_at": "2026-11-26T14:46:31.225347+00:00",
+    "technique": "Guardrails & Output Validation",
+    "archetype": "quick-hit",
+    "skin": "minimal",
+    "tags": [
+      "guardrails",
+      "output-validation",
+      "reliability",
+      "structured-output"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most teams I work with spend weeks on prompt engineering and almost nothing on what happens after the model responds. That's backwards. A model can return valid JSON 99% of the time and still, on that one bad call, produce a string where a number should be, a fabricated URL, or a confidence score above 1.0. If your application just passes that straight to the next step — a database write, an API call, a rendered UI — you've built a system that fails silently in production. The model isn't the last line of defense. Your code is.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The pattern is simple: define a schema for what a valid response looks like, run every model output through it before your application logic touches it, and decide explicitly what to do on failure — retry, fall back, or surface an error. What you don't want is implicit failure, where a bad value drifts downstream and surfaces as a corrupted record three days later. One real trade-off to name: validation adds latency and, if you auto-retry on failure, can double your token spend on flaky prompts. That cost is usually worth it, but it's not zero, and you should measure it.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "guardrails-ai/guardrails",
+          "url": "https://github.com/guardrails-ai/guardrails",
+          "note": "Input/output guards to detect and mitigate LLM risks, and enforce structure."
+        },
+        "usage_note": "I reach for Guardrails AI when I need both schema enforcement and semantic validators — things like checking that a returned email address is real-looking, not just that it's a string.",
+        "code_example": {
+          "language": "python",
+          "code": "import guardrails as gd\nfrom guardrails.hub import ValidLength, ValidChoices\nfrom pydantic import BaseModel, Field\nfrom typing import Literal\n\nclass TriageResult(BaseModel):\n    category: Literal[\"billing\", \"technical\", \"general\"] = Field(\n        description=\"Support ticket category\"\n    )\n    priority: int = Field(description=\"Priority from 1 (low) to 5 (high)\", ge=1, le=5)\n    summary: str = Field(description=\"One-sentence summary of the issue\")\n\nguard = gd.Guard.for_pydantic(TriageResult)\n\nraw_llm_output = '{\"category\": \"billing\", \"priority\": 3, \"summary\": \"Customer was double-charged in March.\"}'\n\nresult = guard.parse(raw_llm_output)\nprint(result.validated_output)"
+        },
+        "example_output": "{\n  \"category\": \"billing\",\n  \"priority\": 3,\n  \"summary\": \"Customer was double-charged in March.\"\n}\nValidation passed: 1 validator, 0 failures."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "prose",
+      "code_project"
+    ],
+    "inspired_by": null,
+    "og_image": "validate-what-the-model-returns-before-your-app-sees-it-hero.png"
   }
 ]
