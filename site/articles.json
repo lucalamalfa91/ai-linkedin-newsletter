@@ -6844,5 +6844,62 @@
     ],
     "inspired_by": null,
     "og_image": "validate-what-the-model-returns-before-your-app-sees-it-hero.png"
+  },
+  {
+    "slug": "you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2",
+    "title": "You Can't Debug What You Can't See: LLM Tracing in Practice",
+    "dek": "How adding proper observability to an LLM pipeline changed the way I diagnose and fix production issues.",
+    "date": "2026-11-27",
+    "published_at": "2026-11-27T14:45:42.141249+00:00",
+    "technique": "LLM Observability & Tracing",
+    "archetype": "field-note",
+    "skin": "quote-close",
+    "tags": [
+      "observability",
+      "tracing",
+      "llm-ops",
+      "debugging",
+      "production"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>A client called me last autumn about a document processing pipeline that was producing wrong answers roughly 15% of the time. Not hallucinations in the dramatic sense — just subtly incorrect extractions, wrong dates, misattributed figures. The kind of thing that slips past a quick demo but absolutely cannot slip past an auditor. We had logs, sure. Timestamps, token counts, HTTP status codes. What we did not have was any visibility into what the model actually received, what it returned, how long each step took relative to the others, or whether the retrieval step was even surfacing the right chunks. We were flying blind and calling it monitoring.</p><p>That's the thing nobody warns you about early on: logging that an API call succeeded is not the same as understanding what your LLM pipeline did. The failure mode I see most often in enterprise AI projects isn't a model that breaks noisily — it's a pipeline that degrades quietly, and nobody notices until a human downstream catches something that looks off. Observability for LLM systems means capturing the full trace: inputs, outputs, intermediate steps, latency per node, token usage, and ideally evaluation scores attached to real runs. Without that, you're not operating a system; you're hoping.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "langfuse/langfuse",
+          "url": "https://github.com/langfuse/langfuse",
+          "note": "Open-source LLM observability platform: tracing, evals, prompt management."
+        },
+        "usage_note": "I reach for Langfuse when I need a self-hostable, open-source tracing layer that doesn't require me to route production data through a third-party SaaS — critical for Swiss clients with data residency requirements.",
+        "code_example": {
+          "language": "python",
+          "code": "from langfuse import Langfuse\nfrom langfuse.decorators import observe, langfuse_context\nfrom openai import OpenAI\n\nlangfuse = Langfuse()  # reads LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_HOST\nclient = OpenAI()\n\n@observe()  # auto-traces this function as a span\ndef retrieve_context(query: str) -> str:\n    # Simulate a retrieval step\n    langfuse_context.update_current_observation(input=query)\n    chunks = [\"Revenue in Q3 was CHF 4.2M.\", \"Headcount grew to 312 FTEs.\"]\n    result = \" \".join(chunks)\n    langfuse_context.update_current_observation(output=result)\n    return result\n\n@observe()  # parent span — wraps the full pipeline\ndef run_pipeline(user_question: str) -> str:\n    context = retrieve_context(user_question)\n    prompt = f\"Answer based only on this context:\\n{context}\\n\\nQuestion: {user_question}\"\n    response = client.chat.completions.create(\n        model=\"gpt-4o-mini\",\n        messages=[{\"role\": \"user\", \"content\": prompt}],\n    )\n    answer = response.choices[0].message.content\n    langfuse_context.update_current_observation(output=answer)\n    return answer\n\nprint(run_pipeline(\"What was the Q3 revenue?\"))"
+        },
+        "example_output": "Revenue in Q3 was CHF 4.2M.\n\n--- Langfuse trace recorded ---\nTrace ID : 8f3a1c2d-4401-4e9b-bc77-0d91a2f3e884\nSpans     : run_pipeline > retrieve_context, run_pipeline > openai.chat\nLatency   : retrieve_context 12ms | LLM call 840ms | total 854ms\nTokens    : prompt 74 | completion 18 | total 92\nURL       : http://localhost:3000/trace/8f3a1c2d"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Once that client had Langfuse running — self-hosted, behind their firewall — we could finally see what was actually happening. Turns out the retrieval step was returning the right chunks for about 85% of queries, but for a specific class of date-range questions, the embedding similarity scores were too low and the wrong paragraphs were coming through. The model wasn't the problem. The model was doing its best with bad input. We would never have found that from token counts alone. Within two days of having real traces we had a fix scoped, tested, and deployed. Two months of vague suspicion, resolved in two days of visibility.</p><p>The setup overhead is genuinely low — the <code>@observe()</code> decorator approach means you're not rewriting your pipeline, just annotating it. The more valuable habit is attaching scores to traces over time: thumbs-up/down from end users, automated eval runs, whatever signal you can collect. That's what turns a trace viewer into something you can actually act on. Tracing alone tells you what happened. Tracing plus evals tells you whether it was any good. That distinction matters a lot once you're past the prototype stage and running something real people depend on.</p>"
+      },
+      {
+        "type": "quote",
+        "text": "If you can't replay exactly what your pipeline did on the run that failed, you don't have observability — you have optimism."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "quote"
+    ],
+    "inspired_by": {
+      "title": "Quoting Jack Despain Zhou",
+      "url": "https://simonwillison.net/2026/Nov/26/jack-despain-zhou/",
+      "source": "Simon Willison"
+    },
+    "og_image": "you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2-hero.png"
   }
 ]

@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>You Can't Debug What You Can't See: LLM Tracing in Practice</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2.html</guid>
+    <pubDate>Fri, 27 Nov 2026 14:45:42 +0000</pubDate>
+    <description>How adding proper observability to an LLM pipeline changed the way I diagnose and fix production issues.</description>
+    <category>observability</category><category>tracing</category><category>llm-ops</category><category>debugging</category><category>production</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Validate What the Model Returns Before Your App Sees It</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/validate-what-the-model-returns-before-your-app-sees-it.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/validate-what-the-model-returns-before-your-app-sees-it.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Mon, 19 Oct 2026 10:33:26 +0000</pubDate>
     <description>A production incident taught me that validating LLM output isn't optional — here's how I do it now.</description>
     <category>guardrails</category><category>output-validation</category><category>reliability</category><category>structured-output</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/what-happens-when-the-model-decides-to-invent-a-json-field-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Stop Guessing Whether Your LLM Pipeline Actually Works</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/stop-guessing-whether-your-llm-pipeline-actually-works.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/stop-guessing-whether-your-llm-pipeline-actually-works.html</guid>
-    <pubDate>Sat, 17 Oct 2026 09:03:02 +0000</pubDate>
-    <description>Intuition is not a testing strategy — here's how to measure LLM quality the same way you'd measure any other software.</description>
-    <category>evaluation</category><category>testing</category><category>rag</category><category>reliability</category><category>llm-ops</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/stop-guessing-whether-your-llm-pipeline-actually-works-hero.png" type="image/png"/>
   </item>
 </channel></rss>
