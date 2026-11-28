@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Red-Teaming Your AI Before Someone Else Does It For You</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-your-ai-before-someone-else-does-it-for-you-2.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-your-ai-before-someone-else-does-it-for-you-2.html</guid>
+    <pubDate>Sat, 28 Nov 2026 13:56:47 +0000</pubDate>
+    <description>A systematic guide to adversarial testing for LLM applications, from attack taxonomy to automated scanning.</description>
+    <category>red-teaming</category><category>adversarial-testing</category><category>safety</category><category>reliability</category><category>prompt-injection</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/red-teaming-your-ai-before-someone-else-does-it-for-you-2-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>You Can't Debug What You Can't See: LLM Tracing in Practice</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/you-can-t-debug-what-you-can-t-see-llm-tracing-in-practice-2.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Tue, 20 Oct 2026 09:50:53 +0000</pubDate>
     <description>Without proper tracing, you're flying blind — here's how to instrument your LLM stack so failures become diagnosable.</description>
     <category>observability</category><category>tracing</category><category>llm-ops</category><category>agents</category><category>debugging</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/llm-observability-tracing-what-your-models-actually-do-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>What Happens When the Model Decides to Invent a JSON Field</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/what-happens-when-the-model-decides-to-invent-a-json-field.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/what-happens-when-the-model-decides-to-invent-a-json-field.html</guid>
-    <pubDate>Mon, 19 Oct 2026 10:33:26 +0000</pubDate>
-    <description>A production incident taught me that validating LLM output isn't optional — here's how I do it now.</description>
-    <category>guardrails</category><category>output-validation</category><category>reliability</category><category>structured-output</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/what-happens-when-the-model-decides-to-invent-a-json-field-hero.png" type="image/png"/>
   </item>
 </channel></rss>
