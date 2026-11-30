@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Stop Blaming the Model. Your Context Window Is a Mess.</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html</guid>
+    <pubDate>Mon, 30 Nov 2026 16:38:02 +0000</pubDate>
+    <description>Most long-context failures aren't model failures — they're architecture failures you could have prevented.</description>
+    <category>context-engineering</category><category>long-context</category><category>architecture</category><category>prompt-design</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/stop-blaming-the-model-your-context-window-is-a-mess-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Red-Teaming Your AI Before Someone Else Does It For You</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-your-ai-before-someone-else-does-it-for-you-2.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-your-ai-before-someone-else-does-it-for-you-2.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Wed, 21 Oct 2026 09:52:03 +0000</pubDate>
     <description>Most teams treat adversarial testing as a compliance checkbox. Here is why that framing guarantees you miss the real failures.</description>
     <category>red-teaming</category><category>adversarial-testing</category><category>reliability</category><category>safety</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/red-teaming-ai-systems-is-not-a-security-audit-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>LLM Observability: Tracing What Your Models Actually Do</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/llm-observability-tracing-what-your-models-actually-do.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/llm-observability-tracing-what-your-models-actually-do.html</guid>
-    <pubDate>Tue, 20 Oct 2026 09:50:53 +0000</pubDate>
-    <description>Without proper tracing, you're flying blind — here's how to instrument your LLM stack so failures become diagnosable.</description>
-    <category>observability</category><category>tracing</category><category>llm-ops</category><category>agents</category><category>debugging</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/llm-observability-tracing-what-your-models-actually-do-hero.png" type="image/png"/>
   </item>
 </channel></rss>

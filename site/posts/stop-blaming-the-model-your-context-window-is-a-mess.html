@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stop Blaming the Model. Your Context Window Is a Mess. — The AI Architect</title>
+  <meta name="description" content="Most long-context failures aren&#x27;t model failures — they&#x27;re architecture failures you could have prevented.">
+  <meta property="og:title" content="Stop Blaming the Model. Your Context Window Is a Mess.">
+  <meta property="og:description" content="Most long-context failures aren&#x27;t model failures — they&#x27;re architecture failures you could have prevented.">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html">
+  <meta property="og:url" content="https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html">
+  <meta property="og:image" content="https://ai-linkedin-newsletter.vercel.app/posts/images/stop-blaming-the-model-your-context-window-is-a-mess-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:site_name" content="The AI Architect">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stop Blaming the Model. Your Context Window Is a Mess.">
+  <meta name="twitter:description" content="Most long-context failures aren&#x27;t model failures — they&#x27;re architecture failures you could have prevented.">
+  <meta name="twitter:image" content="https://ai-linkedin-newsletter.vercel.app/posts/images/stop-blaming-the-model-your-context-window-is-a-mess-hero.png">
+  <link rel="alternate" type="application/rss+xml" title="The AI Architect" href="/feed.xml">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Stop Blaming the Model. Your Context Window Is a Mess.", "description": "Most long-context failures aren't model failures — they're architecture failures you could have prevented.", "image": "https://ai-linkedin-newsletter.vercel.app/posts/images/stop-blaming-the-model-your-context-window-is-a-mess-hero.png", "datePublished": "2026-11-30T16:38:02.380932+00:00", "dateModified": "2026-11-30T16:38:02.380932+00:00", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html"}, "author": {"@type": "Person", "name": "Luca La Malfa"}, "publisher": {"@type": "Organization", "name": "The AI Architect"}, "keywords": "context-engineering, long-context, architecture, prompt-design"}</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:            #F4F3EF;
+      --surface:       #FFFFFF;
+      --border:        #E4E3DF;
+      --text:          #111111;
+      --text-sub:      #444444;
+      --text-muted:    #888888;
+      --accent:        #2563EB;
+      --header-bg:     #0D1117;
+      --take-bg:       #FFFBEB;
+      --take-border:   #F59E0B;
+      --take-label:    #92400E;
+      --source-bg:     #EFEFEB;
+      --source-text:   #333333;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:            #101010;
+        --surface:       #1A1A1A;
+        --border:        #2B2B2B;
+        --text:          #EFEFEF;
+        --text-sub:      #AAAAAA;
+        --text-muted:    #666666;
+        --accent:        #60A5FA;
+        --header-bg:     #000000;
+        --take-bg:       #1A1200;
+        --take-border:   #D97706;
+        --take-label:    #FCD34D;
+        --source-bg:     #222222;
+        --source-text:   #CCCCCC;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .masthead {
+      background: var(--header-bg);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+    }
+
+    .masthead a {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 1rem;
+    }
+
+    .article-header { margin-bottom: 1.75rem; }
+
+    .source-chip {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--source-bg);
+      color: var(--source-text);
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+
+    .article-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+
+    .article-dek {
+      font-size: 1.05rem;
+      color: var(--text-sub);
+      margin-bottom: 0.6rem;
+    }
+
+    .article-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ── BLOCKS (each article is an ordered list of these; which ones appear, how many,
+       and in what order varies per article's editorial archetype — see config.py) ── */
+
+    .prose-block { font-size: 1rem; color: var(--text); margin: 1.25rem 0; }
+    .prose-block p { margin-bottom: 1.1rem; }
+    .prose-block p:last-child { margin-bottom: 0; }
+
+    /* ── DIAGRAMS ───────────────────────────────────────── */
+    .diagram-figure {
+      margin: 1.5rem 0;
+    }
+
+    .diagram-figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+    }
+
+    /* ── CALLOUT: boxed treatment (deep-dive archetype) ──── */
+    .callout-box {
+      background: var(--take-bg);
+      border-left: 3px solid var(--take-border);
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .callout-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--take-label);
+      margin-bottom: 0.5rem;
+    }
+
+    .callout-box p { margin: 0; }
+
+    /* ── CALLOUT: pull-quote treatment (contrarian-take archetype) ── */
+    .callout-pullquote {
+      margin: 2rem 0;
+      padding: 0.5rem 0 0.5rem 1.25rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .pullquote-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .callout-pullquote p {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    /* ── QUOTE block (a short first-person pull-quote) ───── */
+    .pull-quote {
+      margin: 2rem 0;
+      padding: 0 1.5rem;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--accent);
+    }
+
+    /* ── LIST block (how-to archetype checklist) ─────────── */
+    .list-block { margin: 1.75rem 0; }
+
+    .list-heading {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .checklist { list-style: none; }
+
+    .checklist li {
+      display: flex;
+      gap: 0.85rem;
+      margin-bottom: 0.9rem;
+      align-items: flex-start;
+    }
+
+    .checklist li:last-child { margin-bottom: 0; }
+
+    .list-badge {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .list-item-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .list-item-detail { font-size: 0.85rem; color: var(--text-sub); margin-top: 0.2rem; }
+
+    /* ── CODE PROJECT block ───────────────────────────────── */
+    .project-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem 1.3rem;
+      margin: 1.5rem 0;
+    }
+
+    .project-block-comparison { border-left: 3px solid var(--accent); }
+
+    .comparison-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .project-name { font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .project-name a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .project-name a:hover { text-decoration: underline; }
+
+    .project-usage-note {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      margin-bottom: 0.9rem;
+    }
+
+    .code-label, .output-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .output-label { margin-top: 0.9rem; }
+
+    .code-block {
+      background: #0D1117;
+      color: #E6EDF3;
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+    }
+
+    .code-block code { white-space: pre; }
+
+    .terminal-output {
+      background: #0D1117;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 0.35rem;
+      padding: 0.55rem 0.75rem;
+      background: #161B22;
+    }
+
+    .terminal-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3A3F47;
+      display: inline-block;
+    }
+
+    .terminal-output pre {
+      color: #7EE787;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+    }
+
+    .inspired-by {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 1rem 0;
+    }
+
+    .inspired-by a { color: var(--accent); text-decoration: none; }
+
+    .tag-row { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .tag-chip {
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--source-bg);
+      color: var(--source-text);
+      padding: 0.18rem 0.6rem;
+      border-radius: 20px;
+      text-decoration: none;
+    }
+
+    .tag-chip:hover { color: var(--accent); }
+
+    /* ── SHARE ROW ────────────────────────────────────────── */
+    .share-row {
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .share-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 0.3rem;
+    }
+
+    .share-link {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      background: var(--source-bg);
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+    }
+
+    .share-link:hover { text-decoration: underline; }
+
+    /* ── RELATED READING ──────────────────────────────────── */
+    .related-section {
+      margin-top: 1.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .related-heading {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .related-card {
+      display: block;
+      padding: 0.75rem 0;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .related-card:last-child { border-bottom: none; }
+
+    .related-technique {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .related-title {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .related-card:hover .related-title { color: var(--accent); }
+
+    .site-footer {
+      max-width: 660px;
+      margin: 1.5rem auto 0;
+      padding: 1.5rem 1.25rem 2.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="masthead">
+    <a href="../index.html">&larr; The AI Architect — Archive</a>
+  </header>
+
+  <div class="container">
+    <div class="article-header">
+      <span class="source-chip">Context Engineering &amp; Long-Context Management</span>
+      <h1 class="article-title">Stop Blaming the Model. Your Context Window Is a Mess.</h1>
+      <p class="article-dek">Most long-context failures aren&#x27;t model failures — they&#x27;re architecture failures you could have prevented.</p>
+      <p class="article-date">November 30, 2026</p>
+    </div>
+
+    <div class="callout-pullquote">
+      <p class="pullquote-label">The claim I&#x27;ll defend here</p>
+<p>Giving a model a 200k-token context window and then dumping everything you have into it is not context engineering. It&#x27;s laziness with a marketing name. The hard work is deciding what <em>not</em> to include — and almost nobody is doing that work.</p>
+    </div>
+    <div class="prose-block">
+<p>There&#x27;s a framing that&#x27;s taken hold in the last year: now that models can handle hundreds of thousands of tokens, the retrieval problem is basically solved. Just stuff the whole document, the whole codebase, the whole conversation history into the prompt and let the model sort it out. I hear this from enterprise teams constantly. It feels pragmatic. It is, in practice, a way of shipping systems that degrade quietly and expensively.</p><p>The research on this is not ambiguous. Attention is not uniform across a long context. Models consistently perform worse on information buried in the middle of a very long prompt — the so-called lost-in-the-middle effect. More tokens also mean higher latency, higher cost per call, and a much harder time reasoning about what actually matters. A 180k-token prompt where 160k tokens are only marginally relevant is not a feature. It&#x27;s a liability you&#x27;ve decided to ignore.</p>
+    </div>
+    <div class="prose-block">
+<p>Context engineering — real context engineering — is a set of deliberate decisions about structure, ordering, and selection. Which documents go in, and in what order? Does the most critical information appear near the top or the bottom, where attention tends to be stronger? Are you including full documents when only three paragraphs are relevant? Are you letting conversation history grow unbounded across a multi-turn session, or are you summarizing and pruning as you go? These are not model problems. They are architecture problems, and they sit entirely in your hands.</p><p>The technique I use most often in production is aggressive context budgeting: assign a rough token budget to each logical section of the prompt — system instructions, retrieved documents, conversation history, current user input — and enforce it. When retrieved content exceeds budget, I truncate or summarize. When conversation history grows too long, I compress older turns into a running summary and keep only the last few exchanges verbatim. This isn&#x27;t glamorous. But it&#x27;s the difference between a system that holds up under real usage and one that starts hallucinating or losing track of instructions after three or four turns.</p>
+    </div>
+    <div class="prose-block">
+<p>The teams that get this right treat context as a first-class resource, the same way they&#x27;d treat memory or database connections. They instrument it — logging token counts per section, tracking where in the context key facts appear, measuring whether the model&#x27;s answers degrade as history accumulates. The teams that get it wrong assume the model will compensate for a poorly structured prompt. Sometimes it does. More often it doesn&#x27;t, and the failure mode is subtle enough that you won&#x27;t catch it in a quick demo — only in production, at scale, when a customer notices something is off.</p><p>Long context is a genuine capability improvement. But capability and good judgment about how to use it are different things. The window got bigger. That doesn&#x27;t mean you should fill it.</p>
+    </div>
+
+    <p class="inspired-by">Inspired by <a href="https://simonwillison.net/2026/Nov/27/datasette-mcp/" target="_blank" rel="noopener noreferrer">datasette-mcp 0.4</a> (Simon Willison)</p>
+
+    <div class="tag-row">
+      <a class="tag-chip" href="../tags/context-engineering.html">context-engineering</a>
+      <a class="tag-chip" href="../tags/long-context.html">long-context</a>
+      <a class="tag-chip" href="../tags/architecture.html">architecture</a>
+      <a class="tag-chip" href="../tags/prompt-design.html">prompt-design</a>
+    </div>
+
+    <div class="share-row">
+      <span class="share-label">Share</span>
+      <a class="share-link" href="https://twitter.com/intent/tweet?text=Stop%20Blaming%20the%20Model.%20Your%20Context%20Window%20Is%20a%20Mess.&amp;url=https%3A//ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+      <a class="share-link" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A//ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="share-link" href="https://news.ycombinator.com/submitlink?u=https%3A//ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html&amp;t=Stop%20Blaming%20the%20Model.%20Your%20Context%20Window%20Is%20a%20Mess." target="_blank" rel="noopener noreferrer">Hacker News</a>
+      <a class="share-link" href="mailto:?subject=Stop%20Blaming%20the%20Model.%20Your%20Context%20Window%20Is%20a%20Mess.&amp;body=https%3A//ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html" target="_blank" rel="noopener noreferrer">Email</a>
+    </div>
+
+    <section class="related-section">
+      <p class="related-heading">Related reading</p>
+      <a class="related-card" href="../posts/more-context-is-not-the-answer-to-your-context-problem.html">
+        <span class="related-technique">Context Engineering &amp; Long-Context Management</span>
+        <span class="related-title">More Context Is Not the Answer to Your Context Problem</span>
+      </a>
+      <a class="related-card" href="../posts/your-context-window-is-a-workspace-not-a-dump.html">
+        <span class="related-technique">Context Engineering &amp; Long-Context Management</span>
+        <span class="related-title">Your Context Window Is a Workspace, Not a Dump</span>
+      </a>
+      <a class="related-card" href="../posts/how-to-engineer-context-before-it-engineers-you.html">
+        <span class="related-technique">Context Engineering &amp; Long-Context Management</span>
+        <span class="related-title">How to Engineer Context Before It Engineers You</span>
+      </a>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    Written by Luca La Malfa, with Claude &middot; <a href="../index.html">Back to the archive</a>
+  </footer>
+
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+</body>
+</html>

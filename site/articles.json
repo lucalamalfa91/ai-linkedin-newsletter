@@ -6972,5 +6972,52 @@
     ],
     "inspired_by": null,
     "og_image": "red-teaming-your-ai-before-someone-else-does-it-for-you-2-hero.png"
+  },
+  {
+    "slug": "stop-blaming-the-model-your-context-window-is-a-mess",
+    "title": "Stop Blaming the Model. Your Context Window Is a Mess.",
+    "dek": "Most long-context failures aren't model failures — they're architecture failures you could have prevented.",
+    "date": "2026-11-30",
+    "published_at": "2026-11-30T16:38:02.380932+00:00",
+    "technique": "Context Engineering & Long-Context Management",
+    "archetype": "contrarian-take",
+    "skin": "quote-early",
+    "tags": [
+      "context-engineering",
+      "long-context",
+      "architecture",
+      "prompt-design"
+    ],
+    "blocks": [
+      {
+        "type": "callout",
+        "label": "The claim I'll defend here",
+        "html": "<p>Giving a model a 200k-token context window and then dumping everything you have into it is not context engineering. It's laziness with a marketing name. The hard work is deciding what <em>not</em> to include — and almost nobody is doing that work.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>There's a framing that's taken hold in the last year: now that models can handle hundreds of thousands of tokens, the retrieval problem is basically solved. Just stuff the whole document, the whole codebase, the whole conversation history into the prompt and let the model sort it out. I hear this from enterprise teams constantly. It feels pragmatic. It is, in practice, a way of shipping systems that degrade quietly and expensively.</p><p>The research on this is not ambiguous. Attention is not uniform across a long context. Models consistently perform worse on information buried in the middle of a very long prompt — the so-called lost-in-the-middle effect. More tokens also mean higher latency, higher cost per call, and a much harder time reasoning about what actually matters. A 180k-token prompt where 160k tokens are only marginally relevant is not a feature. It's a liability you've decided to ignore.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Context engineering — real context engineering — is a set of deliberate decisions about structure, ordering, and selection. Which documents go in, and in what order? Does the most critical information appear near the top or the bottom, where attention tends to be stronger? Are you including full documents when only three paragraphs are relevant? Are you letting conversation history grow unbounded across a multi-turn session, or are you summarizing and pruning as you go? These are not model problems. They are architecture problems, and they sit entirely in your hands.</p><p>The technique I use most often in production is aggressive context budgeting: assign a rough token budget to each logical section of the prompt — system instructions, retrieved documents, conversation history, current user input — and enforce it. When retrieved content exceeds budget, I truncate or summarize. When conversation history grows too long, I compress older turns into a running summary and keep only the last few exchanges verbatim. This isn't glamorous. But it's the difference between a system that holds up under real usage and one that starts hallucinating or losing track of instructions after three or four turns.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The teams that get this right treat context as a first-class resource, the same way they'd treat memory or database connections. They instrument it — logging token counts per section, tracking where in the context key facts appear, measuring whether the model's answers degrade as history accumulates. The teams that get it wrong assume the model will compensate for a poorly structured prompt. Sometimes it does. More often it doesn't, and the failure mode is subtle enough that you won't catch it in a quick demo — only in production, at scale, when a customer notices something is off.</p><p>Long context is a genuine capability improvement. But capability and good judgment about how to use it are different things. The window got bigger. That doesn't mean you should fill it.</p>"
+      }
+    ],
+    "block_signature": [
+      "callout",
+      "prose",
+      "prose",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "datasette-mcp 0.4",
+      "url": "https://simonwillison.net/2026/Nov/27/datasette-mcp/",
+      "source": "Simon Willison"
+    },
+    "og_image": "stop-blaming-the-model-your-context-window-is-a-mess-hero.png"
   }
 ]
