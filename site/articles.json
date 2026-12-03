@@ -7019,5 +7019,78 @@
       "source": "Simon Willison"
     },
     "og_image": "stop-blaming-the-model-your-context-window-is-a-mess-hero.png"
+  },
+  {
+    "slug": "dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2",
+    "title": "Dense Retrieval vs. Semantic Index: Choosing Your Embedding Strategy",
+    "dek": "Raw vector search and a full semantic index solve different problems — here's how to tell which one you actually need.",
+    "date": "2026-12-03",
+    "published_at": "2026-12-03T04:39:43.018736+00:00",
+    "technique": "Vector Search & Embeddings",
+    "archetype": "comparison",
+    "skin": "side-by-side",
+    "tags": [
+      "vector-search",
+      "embeddings",
+      "retrieval",
+      "rag"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Three numbers decide almost every vector search debate: the size of your corpus, how often it changes, and how structured your queries are. Get those three wrong and you'll either build a Chroma collection that's overkill for a 500-document knowledge base, or you'll wire up a bare embedding lookup for a product catalog with 2 million SKUs and spend six months wondering why precision is terrible. The gap between \"store some vectors and do cosine similarity\" and \"build a proper semantic index\" is real, and it matters in production.</p><p>The confusion usually starts because both approaches use the same raw ingredient — dense vector embeddings from a model like <code>text-embedding-3-small</code> or a local sentence-transformer. The difference is everything that happens after the embedding is created: how vectors are stored, how queries are routed, whether metadata filters run before or after the ANN search, and whether the retrieval layer knows anything about document structure. That last part is where LlamaIndex and Chroma diverge most sharply.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "chroma-core/chroma",
+          "url": "https://github.com/chroma-core/chroma",
+          "note": "Embedding database and search infrastructure for AI applications."
+        },
+        "usage_note": "I reach for Chroma when I want a self-contained vector store with zero infrastructure — it runs in-process during development and switches to a persistent client for production with one line change.",
+        "code_example": {
+          "language": "python",
+          "code": "import chromadb\nfrom chromadb.utils import embedding_functions\n\nclient = chromadb.PersistentClient(path=\"./chroma_db\")\n\nef = embedding_functions.SentenceTransformerEmbeddingFunction(\n    model_name=\"all-MiniLM-L6-v2\"\n)\n\ncollection = client.get_or_create_collection(\n    name=\"support_docs\",\n    embedding_function=ef,\n    metadata={\"hnsw:space\": \"cosine\"}\n)\n\ncollection.add(\n    documents=[\n        \"Password reset emails expire after 24 hours.\",\n        \"Two-factor authentication can be disabled in account settings.\",\n        \"Billing cycles renew on the first of each month.\",\n    ],\n    ids=[\"doc-001\", \"doc-002\", \"doc-003\"],\n    metadatas=[\n        {\"category\": \"auth\"},\n        {\"category\": \"auth\"},\n        {\"category\": \"billing\"},\n    ]\n)\n\nresults = collection.query(\n    query_texts=[\"How long until my reset link stops working?\"],\n    n_results=2,\n    where={\"category\": \"auth\"}\n)\n\nprint(results[\"documents\"])\nprint(results[\"distances\"])"
+        },
+        "example_output": "[['Password reset emails expire after 24 hours.',\n  'Two-factor authentication can be disabled in account settings.']]\n[[0.08231, 0.41887]]"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Chroma is direct: embeddings go in, nearest neighbors come out, metadata filters narrow the candidate set. That directness is a genuine virtue for focused use cases — a support bot, an internal wiki search, a document classifier. The failure mode is equally direct: if your documents have meaningful internal structure (sections, headings, tables, cross-references), Chroma doesn't know or care. You get back chunks, not answers, and the quality of what you retrieve depends almost entirely on how well you chunked things before ingestion. That pre-processing burden lands entirely on you.</p><p>LlamaIndex flips the abstraction level. Instead of managing a vector store, you're managing an <em>index</em> — a representation of your documents that understands nodes, relationships, and retrieval strategies. Under the hood it's still doing ANN search against embeddings, but the layer on top can route a query through a summary index before hitting the vector store, apply re-ranking, or pull structured metadata from a knowledge graph. The trade-off is real: more capability, more moving parts, more to debug when something retrieves the wrong thing. For a 500-document internal knowledge base, it's almost certainly overkill. For a multi-source enterprise corpus where a single query might need to synthesize information across five document types, it earns its complexity.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Chroma vs. LlamaIndex: Where They Differ",
+        "image": "dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2-diagram-1.png",
+        "alt": "Comparison: Aspect, Chroma (raw vector store), LlamaIndex (semantic index)"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "run-llama/llama_index",
+          "url": "https://github.com/run-llama/llama_index",
+          "note": "Indexing and retrieval framework built on top of embeddings."
+        },
+        "usage_note": "I use LlamaIndex when the retrieval problem has structure — documents with sections, multiple source types, or queries that need synthesis rather than just lookup.",
+        "code_example": {
+          "language": "python",
+          "code": "from llama_index.core import VectorStoreIndex, SimpleDirectoryReader, Settings\nfrom llama_index.embeddings.huggingface import HuggingFaceEmbedding\nfrom llama_index.core.node_parser import SentenceSplitter\n\nSettings.embed_model = HuggingFaceEmbedding(model_name=\"BAAI/bge-small-en-v1.5\")\nSettings.node_parser = SentenceSplitter(chunk_size=256, chunk_overlap=32)\n\ndocuments = SimpleDirectoryReader(\"./company_docs\").load_data()\n\nindex = VectorStoreIndex.from_documents(\n    documents,\n    show_progress=True\n)\n\nquery_engine = index.as_query_engine(\n    similarity_top_k=4,\n    response_mode=\"tree_summarize\"\n)\n\nresponse = query_engine.query(\n    \"What is the company policy on remote work expenses?\"\n)\n\nprint(response)\nprint(\"\\nSource nodes:\")\nfor node in response.source_nodes:\n    print(f\" - {node.metadata.get('file_name')} (score: {node.score:.3f})\")"
+        },
+        "example_output": "Employees working remotely may claim up to CHF 80/month for internet\ncosts and CHF 50/month for office supplies, subject to manager approval.\nClaims must be submitted via the HR portal by the last Friday of each month.\n\nSource nodes:\n - remote_work_policy_2024.pdf (score: 0.847)\n - expense_guidelines.pdf (score: 0.791)"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "diagram",
+      "code_project"
+    ],
+    "inspired_by": {
+      "title": "🔬 Your Brain Is Not RAM: Your Personality Is In the Wetware — Viren Jain, Google Research",
+      "url": "https://latent.space/p/your_brain_is_not_ram_your_personality_is_in_the_wetware_viren_jain_google_research/",
+      "source": "Latent Space"
+    },
+    "og_image": "dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2-hero.png"
   }
 ]

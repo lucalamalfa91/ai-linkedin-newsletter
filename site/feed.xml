@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Dense Retrieval vs. Semantic Index: Choosing Your Embedding Strategy</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2.html</guid>
+    <pubDate>Thu, 03 Dec 2026 04:39:43 +0000</pubDate>
+    <description>Raw vector search and a full semantic index solve different problems — here's how to tell which one you actually need.</description>
+    <category>vector-search</category><category>embeddings</category><category>retrieval</category><category>rag</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Stop Blaming the Model. Your Context Window Is a Mess.</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/stop-blaming-the-model-your-context-window-is-a-mess.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Thu, 22 Oct 2026 09:52:42 +0000</pubDate>
     <description>A practical guide to structuring what goes into your LLM's context window — and what stays out.</description>
     <category>context-engineering</category><category>long-context</category><category>prompt-design</category><category>agents</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-engineer-context-before-it-engineers-you-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Red-Teaming AI Systems Is Not a Security Audit</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-ai-systems-is-not-a-security-audit.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-ai-systems-is-not-a-security-audit.html</guid>
-    <pubDate>Wed, 21 Oct 2026 09:52:03 +0000</pubDate>
-    <description>Most teams treat adversarial testing as a compliance checkbox. Here is why that framing guarantees you miss the real failures.</description>
-    <category>red-teaming</category><category>adversarial-testing</category><category>reliability</category><category>safety</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/red-teaming-ai-systems-is-not-a-security-audit-hero.png" type="image/png"/>
   </item>
 </channel></rss>
