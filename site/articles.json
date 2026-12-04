@@ -7092,5 +7092,91 @@
       "source": "Latent Space"
     },
     "og_image": "dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2-hero.png"
+  },
+  {
+    "slug": "how-to-manage-memory-and-state-across-agent-sessions",
+    "title": "How to Manage Memory and State Across Agent Sessions",
+    "dek": "A practical guide to giving your agents durable memory without turning state management into a debugging nightmare.",
+    "date": "2026-12-04",
+    "published_at": "2026-12-04T05:45:59.828039+00:00",
+    "technique": "Agent Memory & State Management",
+    "archetype": "how-to",
+    "skin": "checklist",
+    "tags": [
+      "agents",
+      "memory",
+      "state-management",
+      "langgraph",
+      "architecture"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most agent failures I debug aren't model failures. They're state failures — the agent forgot what it decided three steps ago, or a new session started with none of the context from the last one. Memory isn't a nice-to-have; it's the difference between an agent that can handle a multi-day task and one that resets itself into uselessness every time the process restarts.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Agent Memory Lifecycle",
+        "image": "how-to-manage-memory-and-state-across-agent-sessions-diagram-1.png",
+        "alt": "User Input → Load State → Run Agent → Update Memory → Persist State"
+      },
+      {
+        "type": "list",
+        "heading": "Five rules I follow for agent memory design",
+        "items": [
+          {
+            "title": "Separate working memory from long-term memory",
+            "detail": "Working memory is the current thread context — short, fast, in-process. Long-term memory is persisted across sessions. Conflating them means you either blow your context window or lose history you needed."
+          },
+          {
+            "title": "Checkpoint at every meaningful state transition",
+            "detail": "Don't wait until the end of a run to persist. If the agent calls a tool, writes a file, or makes a decision — checkpoint. Recovery from a mid-run failure should cost one step, not the whole run."
+          },
+          {
+            "title": "Version your state schema from day one",
+            "detail": "Your state shape will change. If you don't build in a version field, you'll be manually migrating pickled objects at 11pm wondering why the agent is crashing on deserialization."
+          },
+          {
+            "title": "Scope memory to the right grain",
+            "detail": "Per-user, per-session, per-task — these are three different things. Conflating them leaks context between users or loses task continuity between sessions. Define the scope explicitly before you write a single line."
+          },
+          {
+            "title": "Treat memory reads as potentially stale",
+            "detail": "Loaded state reflects what was true when it was written. If your agent acts on stale memory as if it's current fact, you get confident wrong answers. Always surface the timestamp; let the model reason about freshness."
+          }
+        ]
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "langchain-ai/langgraph",
+          "url": "https://github.com/langchain-ai/langgraph",
+          "note": "Stateful agent graphs with built-in persistence and memory."
+        },
+        "usage_note": "I reach for LangGraph when an agent needs genuine persistence across sessions — the built-in checkpointer means I'm not hand-rolling serialization logic for every project.",
+        "code_example": {
+          "language": "python",
+          "code": "from langgraph.graph import StateGraph, END\nfrom langgraph.checkpoint.sqlite import SqliteSaver\nfrom typing import TypedDict, Annotated\nimport operator\n\nclass AgentState(TypedDict):\n    messages: Annotated[list, operator.add]\n    task_status: str\n    version: int\n\ndef call_model(state: AgentState) -> AgentState:\n    last = state[\"messages\"][-1]\n    reply = f\"Processed: {last}\"\n    return {\"messages\": [reply], \"task_status\": \"in_progress\", \"version\": 1}\n\nbuilder = StateGraph(AgentState)\nbuilder.add_node(\"model\", call_model)\nbuilder.set_entry_point(\"model\")\nbuilder.add_edge(\"model\", END)\n\nmemory = SqliteSaver.from_conn_string(\"agent_state.db\")\ngraph = builder.compile(checkpointer=memory)\n\nconfig = {\"configurable\": {\"thread_id\": \"user-42-task-7\"}}\nresult = graph.invoke(\n    {\"messages\": [\"Summarize last quarter\"], \"task_status\": \"new\", \"version\": 1},\n    config=config\n)\nprint(result[\"messages\"])\nprint(result[\"task_status\"])"
+        },
+        "example_output": "['Processed: Summarize last quarter']\nin_progress\n# State persisted to agent_state.db under thread_id 'user-42-task-7'\n# Next invocation with same thread_id resumes from this checkpoint"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The <code>thread_id</code> in that config is doing more work than it looks like. It's your memory scope — every call with the same thread ID picks up exactly where the last one left off, SQLite-backed, no extra infrastructure. For production you'd swap <code>SqliteSaver</code> for a Postgres checkpointer and add your schema version field to <code>AgentState</code>. The pattern stays the same. What changes is how seriously you take the state design upfront — because once agents are running in production against real user data, migrating your state shape gets painful fast.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "diagram",
+      "list",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "My recent talks on the state of post-training & open models",
+      "url": "https://www.interconnects.ai/p/my-recent-talks-on-the-state-of-post",
+      "source": "Interconnects"
+    },
+    "og_image": "how-to-manage-memory-and-state-across-agent-sessions-hero.png"
   }
 ]

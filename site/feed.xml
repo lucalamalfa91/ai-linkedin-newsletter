@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>How to Manage Memory and State Across Agent Sessions</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-manage-memory-and-state-across-agent-sessions.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-manage-memory-and-state-across-agent-sessions.html</guid>
+    <pubDate>Fri, 04 Dec 2026 05:45:59 +0000</pubDate>
+    <description>A practical guide to giving your agents durable memory without turning state management into a debugging nightmare.</description>
+    <category>agents</category><category>memory</category><category>state-management</category><category>langgraph</category><category>architecture</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-manage-memory-and-state-across-agent-sessions-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Dense Retrieval vs. Semantic Index: Choosing Your Embedding Strategy</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-2.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Fri, 23 Oct 2026 09:58:01 +0000</pubDate>
     <description>Vector search and BM25 solve different problems — here's how to pick the right one, or combine both.</description>
     <category>vector-search</category><category>embeddings</category><category>retrieval</category><category>rag</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/dense-retrieval-vs-keyword-search-choosing-your-embedding-strategy-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>How to Engineer Context Before It Engineers You</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-engineer-context-before-it-engineers-you.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-engineer-context-before-it-engineers-you.html</guid>
-    <pubDate>Thu, 22 Oct 2026 09:52:42 +0000</pubDate>
-    <description>A practical guide to structuring what goes into your LLM's context window — and what stays out.</description>
-    <category>context-engineering</category><category>long-context</category><category>prompt-design</category><category>agents</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-engineer-context-before-it-engineers-you-hero.png" type="image/png"/>
   </item>
 </channel></rss>
