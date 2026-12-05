@@ -7178,5 +7178,56 @@
       "source": "Interconnects"
     },
     "og_image": "how-to-manage-memory-and-state-across-agent-sessions-hero.png"
+  },
+  {
+    "slug": "prompt-engineering-is-mostly-editing-not-inventing",
+    "title": "Prompt Engineering Is Mostly Editing, Not Inventing",
+    "dek": "How to treat prompt design as a craft skill with a tight feedback loop, not a creative guessing game.",
+    "date": "2026-12-05",
+    "published_at": "2026-12-05T14:02:23.071133+00:00",
+    "technique": "Prompt Engineering & Optimization",
+    "archetype": "quick-hit",
+    "skin": "minimal",
+    "tags": [
+      "prompt-engineering",
+      "llm",
+      "reliability",
+      "workflow"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most prompt problems I see in enterprise projects are not problems with the model — they're editing problems. Someone wrote a prompt once, it worked well enough in testing, and it never got touched again. Then the model gets swapped, the input distribution shifts, and suddenly the outputs are inconsistent. The instinct is to blame the LLM. The real issue is that the prompt was never designed to be maintained.</p><p>The discipline I've landed on is simple: treat a prompt like a function signature. It has inputs, constraints, and a contract about what it returns. When that contract breaks, you debug it the same way you'd debug code — by isolating variables, running structured tests, and making one change at a time. The worst thing you can do is rewrite the whole prompt from scratch every time something goes wrong. That's not iteration, that's thrashing.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Worked prompt-design examples across classification, RAG, and summarization."
+        },
+        "usage_note": "I reach for the Claude Cookbooks repo when I need a worked example of a specific task pattern — classification, RAG synthesis, summarization — because the prompts there are already structured for real conditions, not toy demos.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\n# Structured classification prompt — one task, explicit output contract\nSYSTEM_PROMPT = \"\"\"You are a document classifier. Given a support ticket, return ONLY a JSON object\nwith two fields: 'category' (one of: billing, technical, account, other) and 'confidence' (high, medium, low).\nDo not explain your reasoning. Do not add any text outside the JSON object.\"\"\"\n\nticket = \"I was charged twice for my subscription this month and need a refund.\"\n\nmessage = client.messages.create(\n    model=\"claude-opus-4-5\",\n    max_tokens=64,\n    system=SYSTEM_PROMPT,\n    messages=[{\"role\": \"user\", \"content\": ticket}]\n)\n\nprint(message.content[0].text)"
+        },
+        "example_output": "{\"category\": \"billing\", \"confidence\": \"high\"}"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Notice what makes that prompt defensible over time: the output contract is stated explicitly, the model is told what <em>not</em> to do, and the categories are enumerated — no ambiguity about what a valid response looks like. That's the thing worth stealing from the Cookbooks examples. Not the specific wording, but the habit of specifying the output format as tightly as the input. When you do that, a regression is immediately obvious, and fixing it is a targeted edit rather than a rewrite.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "November sponsors-only newsletter",
+      "url": "https://simonwillison.net/2026/Dec/4/november/",
+      "source": "Simon Willison"
+    },
+    "og_image": "prompt-engineering-is-mostly-editing-not-inventing-hero.png"
   }
 ]

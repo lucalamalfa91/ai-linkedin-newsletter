@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Prompt Engineering Is Mostly Editing, Not Inventing</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-mostly-editing-not-inventing.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-mostly-editing-not-inventing.html</guid>
+    <pubDate>Sat, 05 Dec 2026 14:02:23 +0000</pubDate>
+    <description>How to treat prompt design as a craft skill with a tight feedback loop, not a creative guessing game.</description>
+    <category>prompt-engineering</category><category>llm</category><category>reliability</category><category>workflow</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-engineering-is-mostly-editing-not-inventing-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>How to Manage Memory and State Across Agent Sessions</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-manage-memory-and-state-across-agent-sessions.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-manage-memory-and-state-across-agent-sessions.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Sat, 24 Oct 2026 09:19:58 +0000</pubDate>
     <description>How you store and retrieve agent state determines whether your system is reliable or just demo-ware.</description>
     <category>agents</category><category>memory</category><category>state-management</category><category>langgraph</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/agent-memory-is-architecture-not-an-afterthought-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Dense Retrieval vs. Keyword Search: Choosing Your Embedding Strategy</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/dense-retrieval-vs-keyword-search-choosing-your-embedding-strategy.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/dense-retrieval-vs-keyword-search-choosing-your-embedding-strategy.html</guid>
-    <pubDate>Fri, 23 Oct 2026 09:58:01 +0000</pubDate>
-    <description>Vector search and BM25 solve different problems — here's how to pick the right one, or combine both.</description>
-    <category>vector-search</category><category>embeddings</category><category>retrieval</category><category>rag</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/dense-retrieval-vs-keyword-search-choosing-your-embedding-strategy-hero.png" type="image/png"/>
   </item>
 </channel></rss>
