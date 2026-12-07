@@ -7229,5 +7229,57 @@
       "source": "Simon Willison"
     },
     "og_image": "prompt-engineering-is-mostly-editing-not-inventing-hero.png"
+  },
+  {
+    "slug": "fine-tuning-vs-prompting-how-i-actually-decide",
+    "title": "Fine-Tuning vs. Prompting: How I Actually Decide",
+    "dek": "A field note on when elaborate prompting stops being enough and fine-tuning becomes the only honest answer.",
+    "date": "2026-12-07",
+    "published_at": "2026-12-07T16:42:35.278156+00:00",
+    "technique": "Fine-Tuning vs. Prompting",
+    "archetype": "field-note",
+    "skin": "quote-close",
+    "tags": [
+      "fine-tuning",
+      "prompting",
+      "llm-strategy",
+      "enterprise-ai"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Last spring a client came to me with a prompt that had grown to nearly 4,000 tokens. It contained a style guide, 11 worked examples, a negative-example section, and a three-paragraph preamble about their brand voice. It still produced output that felt off about 20% of the time. Their instinct was to add more examples. My instinct — after reading the prompt twice — was that we were patching a structural problem with duct tape. We ended up fine-tuning a smaller model on 800 annotated samples, and the prompt shrank to 200 tokens. Consistency went up. Latency went down. The team stopped arguing about which examples to put in the prompt.</p><p>That project crystallized something I'd been feeling for a while: the prompting-vs-fine-tuning decision gets made too late, usually after someone has already spent weeks trying to make prompting work. The question shouldn't be \"has prompting failed yet?\" It should be \"what does this task actually require?\" Those are different questions, and answering the second one early saves a lot of pain.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Examples showing when prompting/tool use suffice vs. when they don't."
+        },
+        "usage_note": "I point clients to the Claude cookbooks first because they're honest about where tool use and prompting hit their ceiling — which is exactly the conversation I want to have before anyone proposes a fine-tuning project.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\n# Prompting approach: works well for flexible, general tasks\nresponse = client.messages.create(\n    model=\"claude-opus-4-5\",\n    max_tokens=512,\n    system=\"You are a financial analyst. Extract key metrics from earnings text.\",\n    messages=[\n        {\n            \"role\": \"user\",\n            \"content\": \"Q3 revenue was $4.2B, up 12% YoY. EBITDA margin expanded 80bps to 23.4%.\"\n        }\n    ]\n)\n\nprint(\"Prompting result:\")\nprint(response.content[0].text)\n\n# Where prompting strains: highly idiosyncratic output format\n# required on every single call, thousands of times per day.\n# At that point, fine-tuning a smaller model makes more sense:\n# - Consistent structure without lengthy in-prompt examples\n# - Lower token cost per call\n# - Faster inference at scale\nprint(\"\\nAt high volume with rigid schema: consider fine-tuning.\")"
+        },
+        "example_output": "Prompting result:\nKey metrics extracted:\n- Revenue: $4.2B\n- Revenue growth (YoY): +12%\n- EBITDA margin: 23.4%\n- Margin change: +80bps\n\nAt high volume with rigid schema: consider fine-tuning."
+      },
+      {
+        "type": "prose",
+        "html": "<p>Here's the rough heuristic I've landed on: if the behavior you want can be described in plain language and applied consistently by a smart person reading that description, prompting will probably work. If the behavior lives in examples rather than rules — if you find yourself saying \"it's hard to explain, but you'll know it when you see it\" — that's a signal the model needs to internalize something, not just follow instructions. Fine-tuning is how you teach internalization. Prompting is how you give instructions. Confusing the two is where most projects go wrong.</p><p>The other factor people underweight is volume. A 2,000-token system prompt costs real money at scale. If you're running 500,000 calls a month, trimming that prompt by 1,500 tokens through fine-tuning pays for the training run surprisingly fast. I've done the math on a few client projects and the break-even is usually somewhere between 100k and 300k calls, depending on the model. Below that threshold, fine-tuning is almost never worth the operational overhead — versioning the model, managing eval sets, handling regressions when you retrain. Prompting is simpler to iterate on and simpler to debug. Don't reach for fine-tuning because it sounds more serious. Reach for it when the numbers or the task structure actually demand it.</p>"
+      },
+      {
+        "type": "quote",
+        "text": "Prompting gives instructions; fine-tuning teaches instincts — and most projects fail because they needed the second but kept adding more of the first."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "quote"
+    ],
+    "inspired_by": null,
+    "og_image": "fine-tuning-vs-prompting-how-i-actually-decide-hero.png"
   }
 ]

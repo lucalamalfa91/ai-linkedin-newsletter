@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Fine-Tuning vs. Prompting: How I Actually Decide</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/fine-tuning-vs-prompting-how-i-actually-decide.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/fine-tuning-vs-prompting-how-i-actually-decide.html</guid>
+    <pubDate>Mon, 07 Dec 2026 16:42:35 +0000</pubDate>
+    <description>A field note on when elaborate prompting stops being enough and fine-tuning becomes the only honest answer.</description>
+    <category>fine-tuning</category><category>prompting</category><category>llm-strategy</category><category>enterprise-ai</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/fine-tuning-vs-prompting-how-i-actually-decide-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Prompt Engineering Is Mostly Editing, Not Inventing</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-mostly-editing-not-inventing.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-mostly-editing-not-inventing.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Mon, 26 Oct 2026 10:48:05 +0000</pubDate>
     <description>A field note on treating prompts like code — with iteration, structure, and a healthy skepticism toward your first draft.</description>
     <category>prompt-engineering</category><category>llm</category><category>workflow</category><category>reliability</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-i-stopped-guessing-and-started-engineering-my-prompts-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Agent Memory Is Architecture, Not an Afterthought</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/agent-memory-is-architecture-not-an-afterthought.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/agent-memory-is-architecture-not-an-afterthought.html</guid>
-    <pubDate>Sat, 24 Oct 2026 09:19:58 +0000</pubDate>
-    <description>How you store and retrieve agent state determines whether your system is reliable or just demo-ware.</description>
-    <category>agents</category><category>memory</category><category>state-management</category><category>langgraph</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/agent-memory-is-architecture-not-an-afterthought-hero.png" type="image/png"/>
   </item>
 </channel></rss>
