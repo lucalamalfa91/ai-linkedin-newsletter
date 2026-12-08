@@ -7281,5 +7281,97 @@
     ],
     "inspired_by": null,
     "og_image": "fine-tuning-vs-prompting-how-i-actually-decide-hero.png"
+  },
+  {
+    "slug": "agentic-workflows-orchestrating-multiple-ai-agents-that-actually-finish-the-job",
+    "title": "Agentic Workflows: Orchestrating Multiple AI Agents That Actually Finish the Job",
+    "dek": "How to structure multi-agent systems that divide work sensibly, recover from failure, and don't silently go off the rails.",
+    "date": "2026-12-08",
+    "published_at": "2026-12-08T16:17:19.318507+00:00",
+    "technique": "Agentic Workflows & Multi-Agent Orchestration",
+    "archetype": "deep-dive",
+    "skin": "boxed-callout",
+    "tags": [
+      "agents",
+      "multi-agent",
+      "orchestration",
+      "agentic-workflows",
+      "llm-ops"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most agent demos work beautifully on the first try, with a clean prompt and a task that fits in one context window. Real workloads don't behave that way. They have sub-tasks that branch, tools that time out, intermediate results that need to be validated before the next step runs. The moment you try to stretch a single-agent loop over a genuinely complex task, you hit a wall: the model loses track of where it is, conflates sub-goals, or just hallucinates a result and moves on. Agentic workflows — and specifically multi-agent orchestration — are the architectural answer to that problem. Not because multiple agents are inherently smarter, but because separating concerns across agents gives you boundaries where you can validate, retry, and reason about what went wrong.</p><p>The core idea is straightforward. You decompose a complex task into sub-tasks with clear inputs and outputs. Each sub-task is handled by an agent (or a deterministic function) that has only the context it needs. An orchestrator — itself often an LLM — decides the sequence, routes outputs, and decides when to retry or escalate. The hard part is not the concept; it's getting the decomposition right and keeping the state coherent across steps.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Multi-Agent Orchestration: How a Task Actually Moves",
+        "image": "agentic-workflows-orchestrating-multiple-ai-agents-that-actually-finish-the-job-diagram-1.png",
+        "alt": "User Task In → Orchestrator Plans → Agents Execute → Results Validated → State Updated → Output Delivered"
+      },
+      {
+        "type": "prose",
+        "html": "<p>There are two broad patterns I see in production. The first is a <strong>supervisor pattern</strong>: one orchestrator agent that holds the plan, dispatches work to specialist agents, and collects results. The orchestrator doesn't do the work itself — it coordinates. The second is a <strong>pipeline pattern</strong>: agents are arranged in a directed graph, and outputs flow from one to the next, sometimes with conditional branches. The supervisor pattern is more flexible but harder to debug because the orchestrator's reasoning is opaque. The pipeline pattern is more predictable and easier to test, but you have to know your workflow shape up front. In practice I lean toward pipelines for well-understood processes and the supervisor pattern only when the task structure is genuinely dynamic.</p><p>The failure modes worth knowing about: <strong>context bleed</strong> (one agent's output pollutes the next agent's reasoning because you passed too much state), <strong>silent failures</strong> (an agent returns a plausible-looking but wrong result and the orchestrator accepts it), and <strong>infinite loops</strong> (an orchestrator keeps retrying a step that will never succeed). None of these are exotic — they happen in the first week of building anything serious. The mitigations are boring but necessary: strict output schemas, explicit retry limits, and a validation step between agents that isn't just another LLM call.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Supervisor vs. Pipeline: Choosing Your Orchestration Shape",
+        "image": "agentic-workflows-orchestrating-multiple-ai-agents-that-actually-finish-the-job-diagram-2.png",
+        "alt": "Comparison: Aspect, Supervisor Pattern, Pipeline Pattern"
+      },
+      {
+        "type": "prose",
+        "html": "<p>One thing that trips up teams new to this space: they treat the orchestrator as a magic router that will figure everything out. It won't. The orchestrator is only as good as the instructions you give it about what each agent can and cannot do, and what a valid handoff looks like. I write explicit agent capability descriptions — not vague role names like 'researcher' — and I define the schema of what each agent must return before I write a single line of code. That discipline alone eliminates a large class of integration bugs.</p><p>On the tooling side, the ecosystem has matured enough that you don't need to build orchestration primitives from scratch. CrewAI gives you a high-level abstraction around role-based agent crews that is fast to prototype with. LangGraph gives you explicit graph state and fine-grained control over edges and conditions — it's lower-level but that's exactly what you want once a workflow is going into production. I use CrewAI to validate that a multi-agent decomposition makes sense at all, then migrate the core logic to LangGraph when I need deterministic state management and proper interrupt/resume support.</p>"
+      },
+      {
+        "type": "callout",
+        "label": "The schema-first rule I won't skip",
+        "html": "<p>Before I wire up any multi-agent workflow, I define the Pydantic model for every inter-agent handoff. Not after. Not 'I'll add validation later.' The moment an agent can return an unstructured string to the next agent, you've created a debugging nightmare that will surface at 11pm before a client demo. Typed handoffs also mean you can unit-test each agent in isolation, which is the only way I've found to keep these systems maintainable past the prototype stage.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "crewAIInc/crewAI",
+          "url": "https://github.com/crewAIInc/crewAI",
+          "note": "Framework for orchestrating role-playing, autonomous agent crews."
+        },
+        "usage_note": "I reach for CrewAI when I need to sketch out a multi-agent workflow quickly and validate the decomposition before committing to a more rigid architecture.",
+        "code_example": {
+          "language": "python",
+          "code": "from crewai import Agent, Task, Crew, Process\nfrom crewai_tools import SerperDevTool\n\nsearch_tool = SerperDevTool()\n\nresearcher = Agent(\n    role=\"Market Research Analyst\",\n    goal=\"Find concrete data on enterprise AI adoption rates in European manufacturing\",\n    backstory=\"You specialise in B2B technology markets. You cite sources and flag uncertainty.\",\n    tools=[search_tool],\n    verbose=True,\n    max_iter=3,\n)\n\nwriter = Agent(\n    role=\"Technical Summariser\",\n    goal=\"Distill research findings into a structured 3-paragraph briefing\",\n    backstory=\"You write for senior technical decision-makers. No filler, no hype.\",\n    verbose=True,\n)\n\nresearch_task = Task(\n    description=\"Search for recent statistics on AI adoption in European manufacturing. Focus on 2023-2024 data.\",\n    expected_output=\"A bullet list of 5 key findings with source URLs.\",\n    agent=researcher,\n)\n\nwriting_task = Task(\n    description=\"Using the research findings, write a 3-paragraph executive briefing.\",\n    expected_output=\"Three tight paragraphs. No bullet points. Suitable for a C-level audience.\",\n    agent=writer,\n    context=[research_task],\n)\n\ncrew = Crew(\n    agents=[researcher, writer],\n    tasks=[research_task, writing_task],\n    process=Process.sequential,\n    verbose=True,\n)\n\nresult = crew.kickoff()\nprint(result)"
+        },
+        "example_output": "Agent: Market Research Analyst\nTask: Search for recent statistics on AI adoption in European manufacturing...\n> Searching: 'AI adoption European manufacturing 2024 statistics'\n> Found 5 relevant results. Compiling findings...\n\nFindings:\n- 38% of European manufacturers piloted at least one AI use case in 2023 (McKinsey, 2024)\n- Predictive maintenance and quality inspection are the top two deployment categories\n- Germany and Switzerland lead in deployment maturity; Southern Europe lags by ~2 years\n- Talent shortage cited as primary barrier by 61% of respondents\n- Average time-to-value reported at 14 months from pilot to production\n\nAgent: Technical Summariser\nTask: Write executive briefing from research findings...\n\nEuropean manufacturing is past the 'AI curiosity' phase. Just over a third of manufacturers\nhave moved AI into active pilots, with predictive maintenance and visual quality inspection\naccounting for the majority of deployments. The technology is proven; the constraint now is\noperational — integrating AI outputs into existing MES and ERP systems without disrupting\nline continuity.\n\nGeographic disparity is significant. German and Swiss manufacturers are 18-24 months ahead\nof their Southern European counterparts in deployment maturity, driven partly by stronger\nin-house engineering capacity and partly by earlier regulatory clarity around industrial data.\n\nThe 14-month average from pilot to production is the number to watch. Organisations that\ncan compress that cycle — through better data infrastructure and cross-functional ownership —\nwill build a compounding advantage that is difficult to replicate quickly."
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "langchain-ai/langgraph",
+          "url": "https://github.com/langchain-ai/langgraph",
+          "note": "Low-level orchestration framework for building stateful, resilient agents."
+        },
+        "usage_note": "Once a workflow is headed to production, I switch to LangGraph for its explicit state graph, typed state schema, and the ability to pause execution and resume — which CrewAI's high-level API makes hard to control precisely.",
+        "code_example": {
+          "language": "python",
+          "code": "from typing import TypedDict, Annotated\nfrom langgraph.graph import StateGraph, END\nfrom langchain_openai import ChatOpenAI\nfrom langchain_core.messages import HumanMessage\nimport operator\n\nllm = ChatOpenAI(model=\"gpt-4o\", temperature=0)\n\nclass ResearchState(TypedDict):\n    topic: str\n    research_notes: str\n    draft: str\n    review_passed: bool\n    iterations: Annotated[int, operator.add]\n\ndef research_agent(state: ResearchState) -> ResearchState:\n    response = llm.invoke([\n        HumanMessage(content=f\"Research this topic and return 4 bullet-point findings: {state['topic']}\")\n    ])\n    return {\"research_notes\": response.content, \"iterations\": 1}\n\ndef writing_agent(state: ResearchState) -> ResearchState:\n    response = llm.invoke([\n        HumanMessage(content=f\"Write a 2-paragraph summary from these notes:\\n{state['research_notes']}\")\n    ])\n    return {\"draft\": response.content, \"iterations\": 1}\n\ndef review_agent(state: ResearchState) -> ResearchState:\n    response = llm.invoke([\n        HumanMessage(content=f\"Does this draft meet quality standards? Reply only YES or NO:\\n{state['draft']}\")\n    ])\n    passed = \"YES\" in response.content.upper()\n    return {\"review_passed\": passed, \"iterations\": 1}\n\ndef should_retry(state: ResearchState) -> str:\n    if state[\"review_passed\"]:\n        return \"done\"\n    if state[\"iterations\"] >= 4:\n        return \"done\"  # hard stop — no infinite loops\n    return \"retry\"\n\ngraph = StateGraph(ResearchState)\ngraph.add_node(\"research\", research_agent)\ngraph.add_node(\"write\", writing_agent)\ngraph.add_node(\"review\", review_agent)\n\ngraph.set_entry_point(\"research\")\ngraph.add_edge(\"research\", \"write\")\ngraph.add_edge(\"write\", \"review\")\ngraph.add_conditional_edges(\"review\", should_retry, {\"retry\": \"write\", \"done\": END})\n\napp = graph.compile()\n\nresult = app.invoke({\n    \"topic\": \"impact of interest rate changes on Swiss SME lending in 2024\",\n    \"research_notes\": \"\",\n    \"draft\": \"\",\n    \"review_passed\": False,\n    \"iterations\": 0,\n})\nprint(result[\"draft\"])"
+        },
+        "example_output": "[research node] Generating findings for: impact of interest rate changes on Swiss SME lending in 2024\n  - SNB held rates at 1.75% through H1 2024 before cutting in March and June\n  - SME loan demand fell ~12% YoY as financing costs rose relative to 2021 baseline\n  - Cantonal banks absorbed more SME risk than private banks; margins compressed\n  - Refinancing risk flagged by Swiss Bankers Association for loans maturing 2025-2026\n\n[write node] Drafting summary...\n[review node] Quality check... result: YES\n\nThe SNB's rate trajectory through 2024 created a mixed environment for Swiss SME borrowers.\nAfter holding at 1.75% into mid-year, two consecutive cuts offered modest relief, but loan\ndemand remained roughly 12% below 2022 levels as businesses adjusted to a higher cost-of-\ncapital baseline that had persisted for over 18 months.\n\nCantonal banks stepped into the gap left by more risk-averse private lenders, though not\nwithout pressure on their own margins. The more significant risk sits in the 2025-2026\nrefinancing wave: SMEs that locked in short-term facilities at peak rates will face renewal\ndecisions in a market that is easing but has not returned to the near-zero conditions that\nshaped their original borrowing assumptions."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "diagram",
+      "prose",
+      "diagram",
+      "prose",
+      "callout",
+      "code_project",
+      "code_project"
+    ],
+    "inspired_by": {
+      "title": "⚡️ The State of Agentic Commerce — Jan Čurn, CEO of Apify",
+      "url": "https://latent.space/p/apify/",
+      "source": "Latent Space"
+    },
+    "og_image": "agentic-workflows-orchestrating-multiple-ai-agents-that-actually-finish-the-job-hero.png"
   }
 ]
