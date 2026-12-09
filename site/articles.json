@@ -7373,5 +7373,48 @@
       "source": "Latent Space"
     },
     "og_image": "agentic-workflows-orchestrating-multiple-ai-agents-that-actually-finish-the-job-hero.png"
+  },
+  {
+    "slug": "rag-is-not-a-knowledge-problem-it-s-a-retrieval-problem",
+    "title": "RAG Is Not a Knowledge Problem. It's a Retrieval Problem.",
+    "dek": "Most RAG implementations fail not because the LLM can't reason, but because the right chunk never makes it into context.",
+    "date": "2026-12-09",
+    "published_at": "2026-12-09T18:43:45.749110+00:00",
+    "technique": "Retrieval-Augmented Generation (RAG)",
+    "archetype": "contrarian-take",
+    "skin": "quote-early",
+    "tags": [
+      "rag",
+      "retrieval",
+      "architecture",
+      "knowledge-bases"
+    ],
+    "blocks": [
+      {
+        "type": "callout",
+        "label": "The claim most teams get backwards",
+        "html": "<p>Everyone talks about RAG as if the hard part is connecting your documents to an LLM. It isn't. The hard part is building a retrieval system that consistently surfaces the right passage at the right moment — and most teams never actually solve that before shipping to production.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>I've reviewed a lot of enterprise RAG systems over the past two years. The pattern is almost always the same: a team spends a week wiring up a vector database, throws their PDF corpus through an embedding model, and declares the knowledge problem solved. Then they demo it to stakeholders using hand-picked questions. It works beautifully. Six weeks later, users are complaining that the system confidently answers with outdated policy text, or returns something plausible-sounding that has nothing to do with the question asked. The team starts tweaking prompts. The prompts aren't the problem.</p><p>The failure is almost always in retrieval. Either the chunks are too large and bury the signal, or the embedding model doesn't represent the domain vocabulary well enough, or the similarity threshold is too permissive and noise floods the context window. The LLM is doing its job — it's reasoning faithfully over whatever it receives. What it receives is just wrong.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>This matters because it changes where you should invest your time. Retrieval quality is not something you can patch with a better system prompt. You need evaluation: a set of real queries with known correct passages, and a way to measure whether your retrieval pipeline actually returns those passages in the top-k results before you ever involve the LLM. Recall@k is the number that tells you whether your RAG system has a chance. Most teams I work with have never measured it. They've measured end-to-end answer quality, which conflates retrieval failures with generation failures and makes both harder to fix.</p><p>Chunking strategy deserves more attention than it usually gets. Fixed-size chunking is fast and simple, but it routinely splits sentences mid-thought or separates a table header from its rows. Semantic chunking — splitting on paragraph or section boundaries, sometimes with a small overlap — costs more to implement but produces passages that actually cohere. Hybrid retrieval, combining dense vector search with sparse BM25, consistently outperforms either method alone on domain-specific corpora. These are not exotic techniques. They're just the work that gets skipped when teams are in a hurry to show a demo.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The other thing teams underestimate is query understanding. Users don't phrase questions the way documents are written. A financial analyst asking \"what's our exposure if rates go up 50 bps\" is not going to match well against a risk report that says \"sensitivity analysis under a +0.5% rate scenario.\" Query expansion, HyDE (generating a hypothetical answer and embedding that instead of the raw query), or even a lightweight rewriting step can close that gap significantly. None of this is complicated to build. It just requires accepting that retrieval is a first-class engineering problem, not a default setting you configure once and forget.</p><p>RAG is genuinely useful. For keeping an LLM grounded in current, private, or domain-specific information, it's the right architecture. But the framing of \"just add your documents\" has led a lot of teams to build systems that feel impressive in a controlled demo and fall apart under real usage. Treat the retrieval layer as seriously as you'd treat any search system, measure it independently, and iterate on it before you blame the model.</p>"
+      }
+    ],
+    "block_signature": [
+      "callout",
+      "prose",
+      "prose",
+      "prose"
+    ],
+    "inspired_by": null,
+    "og_image": "rag-is-not-a-knowledge-problem-it-s-a-retrieval-problem-hero.png"
   }
 ]
