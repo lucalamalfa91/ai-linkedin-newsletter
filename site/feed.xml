@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Prompt Caching: Cut Your API Bill Without Touching Your Prompts</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-cut-your-api-bill-without-touching-your-prompts.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-cut-your-api-bill-without-touching-your-prompts.html</guid>
+    <pubDate>Thu, 10 Dec 2026 20:37:51 +0000</pubDate>
+    <description>How to structure your requests so the model reuses work it has already done — and you stop paying for it twice.</description>
+    <category>prompt-caching</category><category>cost-optimization</category><category>anthropic</category><category>api</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-caching-cut-your-api-bill-without-touching-your-prompts-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>RAG Is Not a Knowledge Problem. It's a Retrieval Problem.</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/rag-is-not-a-knowledge-problem-it-s-a-retrieval-problem.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/rag-is-not-a-knowledge-problem-it-s-a-retrieval-problem.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Fri, 30 Oct 2026 11:12:58 +0000</pubDate>
     <description>A practical walkthrough of RAG — from chunking your documents to wiring retrieval into a generation call.</description>
     <category>rag</category><category>retrieval</category><category>vector-search</category><category>llm-pipelines</category><category>knowledge-bases</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-build-a-rag-pipeline-that-actually-retrieves-the-right-things-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Most Multi-Agent Systems Are Just Complicated Pipelines With Extra Steps</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/most-multi-agent-systems-are-just-complicated-pipelines-with-extra-steps.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/most-multi-agent-systems-are-just-complicated-pipelines-with-extra-steps.html</guid>
-    <pubDate>Thu, 29 Oct 2026 11:20:32 +0000</pubDate>
-    <description>The agentic AI hype is real, but most implementations don't need orchestration — they need clarity.</description>
-    <category>agents</category><category>multi-agent</category><category>orchestration</category><category>architecture</category><category>agentic-workflows</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/most-multi-agent-systems-are-just-complicated-pipelines-with-extra-steps-hero.png" type="image/png"/>
   </item>
 </channel></rss>

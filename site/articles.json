@@ -7416,5 +7416,104 @@
     ],
     "inspired_by": null,
     "og_image": "rag-is-not-a-knowledge-problem-it-s-a-retrieval-problem-hero.png"
+  },
+  {
+    "slug": "prompt-caching-cut-your-api-bill-without-touching-your-prompts",
+    "title": "Prompt Caching: Cut Your API Bill Without Touching Your Prompts",
+    "dek": "How to structure your requests so the model reuses work it has already done — and you stop paying for it twice.",
+    "date": "2026-12-10",
+    "published_at": "2026-12-10T20:37:51.986269+00:00",
+    "technique": "Prompt Caching & Cost Optimization",
+    "archetype": "how-to",
+    "skin": "checklist",
+    "tags": [
+      "prompt-caching",
+      "cost-optimization",
+      "anthropic",
+      "api"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Prompt caching is one of those things where the payoff is immediate and the setup cost is almost nothing — but most teams miss it because they never think carefully about <em>where</em> in their request the stable content lives. The rule is simple: anything the model has already processed and can reuse across calls should sit at the top, before the stuff that changes. Get that ordering wrong and you pay full price every single time.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "How a Cached Request Actually Works",
+        "image": "prompt-caching-cut-your-api-bill-without-touching-your-prompts-diagram-1.png",
+        "alt": "Static Prefix → Cache Checkpoint → Dynamic Input → Model Processes → Response Out"
+      },
+      {
+        "type": "list",
+        "heading": "Five Rules for Getting the Cache to Actually Hit",
+        "items": [
+          {
+            "title": "Put system prompts first, always",
+            "detail": "Your instructions, persona, and tool definitions go at the very top of the request. They are the same across 99% of calls — cache them."
+          },
+          {
+            "title": "Keep static content contiguous",
+            "detail": "Don't interleave fixed and variable content. The cache prefix breaks the moment it hits something that changes. Group all stable material together."
+          },
+          {
+            "title": "Mind the minimum token threshold",
+            "detail": "Anthropic requires at least 1024 tokens in the cached block for Claude 3.5 and 2048 for Claude 3 Opus. Padding a short system prompt with whitespace to hit the threshold is not a hack — it is correct usage."
+          },
+          {
+            "title": "Reuse the exact byte sequence",
+            "detail": "Even a single character difference invalidates the cache. If you're templating prompts, generate the static portion once and store it as a constant — don't reconstruct it on every request."
+          },
+          {
+            "title": "Track cache hit metrics in your logs",
+            "detail": "The API response tells you whether it was a cache read or write. Log both. If you're seeing mostly writes after the first call, something in your static prefix is drifting."
+          }
+        ]
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Includes worked examples of prompt caching to cut latency and cost."
+        },
+        "usage_note": "I keep this cookbook open when setting up caching on a new project — the worked examples show exactly how to mark cache breakpoints in the messages array.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nSYSTEM_PROMPT = \"\"\"\nYou are a senior contract analyst. Your job is to review commercial agreements\nand flag clauses that deviate from our standard terms. You apply Swiss law\ndefaults unless the contract specifies otherwise. Always cite the clause number.\n[... rest of static instructions, tools, examples — must exceed 1024 tokens ...]\n\"\"\"\n\ndef analyze_contract(contract_text: str) -> str:\n    response = client.messages.create(\n        model=\"claude-opus-4-5\",\n        max_tokens=1024,\n        system=[\n            {\n                \"type\": \"text\",\n                \"text\": SYSTEM_PROMPT,\n                \"cache_control\": {\"type\": \"ephemeral\"}\n            }\n        ],\n        messages=[\n            {\"role\": \"user\", \"content\": contract_text}\n        ]\n    )\n    usage = response.usage\n    print(f\"Cache write: {usage.cache_creation_input_tokens} | Cache read: {usage.cache_read_input_tokens}\")\n    return response.content[0].text\n\nresult = analyze_contract(\"Clause 4.2: Liability is capped at EUR 500 ...\")"
+        },
+        "example_output": "Cache write: 1842 | Cache read: 0\n--- (second call with different contract text) ---\nCache write: 0 | Cache read: 1842\nClause 4.2 deviates from standard: our template caps liability at the contract\nvalue, not a fixed EUR amount. Recommend renegotiation before execution."
+      },
+      {
+        "type": "list",
+        "heading": "When Caching Won't Help (Save Yourself the Debugging)",
+        "items": [
+          {
+            "title": "Short system prompts",
+            "detail": "Under the token minimum, the API simply ignores the cache_control directive. No error, no warning — it just charges you full price. Check your prompt length first."
+          },
+          {
+            "title": "High-churn prefixes",
+            "detail": "If your 'static' content includes a timestamp, a session ID, or anything else that changes per call, you have no stable prefix. Strip that content out or move it to the user turn."
+          },
+          {
+            "title": "One-off batch jobs",
+            "detail": "Caching pays for itself across repeated calls. A single large batch that runs once and never repeats will cost you the cache write fee with zero reads to amortize it."
+          }
+        ]
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "diagram",
+      "list",
+      "code_project",
+      "list"
+    ],
+    "inspired_by": {
+      "title": "Decision Models for Security: Gemini Leads, Jev Is Leaky and Clef Costs Double",
+      "url": "https://latent.space/p/decision-models-security/",
+      "source": "Latent Space"
+    },
+    "og_image": "prompt-caching-cut-your-api-bill-without-touching-your-prompts-hero.png"
   }
 ]
