@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Structured Outputs vs Tool Use: Pick the Right Contract</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-contract-3.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-contract-3.html</guid>
+    <pubDate>Fri, 11 Dec 2026 21:44:45 +0000</pubDate>
+    <description>Two ways to constrain what an LLM returns — they look similar but fail differently, and mixing them up costs you.</description>
+    <category>structured-outputs</category><category>tool-use</category><category>agents</category><category>reliability</category><category>schema-design</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/structured-outputs-vs-tool-use-pick-the-right-contract-3-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Prompt Caching: Cut Your API Bill Without Touching Your Prompts</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-cut-your-api-bill-without-touching-your-prompts.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-cut-your-api-bill-without-touching-your-prompts.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Wed, 04 Nov 2026 12:48:56 +0000</pubDate>
     <description>Most teams overpay on inference because they resend the same context on every call — here's how to stop.</description>
     <category>prompt-caching</category><category>cost-optimization</category><category>anthropic</category><category>inference</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-caching-the-simplest-way-to-cut-your-api-bill-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>How to Build a RAG Pipeline That Actually Retrieves the Right Things</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-build-a-rag-pipeline-that-actually-retrieves-the-right-things.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-build-a-rag-pipeline-that-actually-retrieves-the-right-things.html</guid>
-    <pubDate>Fri, 30 Oct 2026 11:12:58 +0000</pubDate>
-    <description>A practical walkthrough of RAG — from chunking your documents to wiring retrieval into a generation call.</description>
-    <category>rag</category><category>retrieval</category><category>vector-search</category><category>llm-pipelines</category><category>knowledge-bases</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-build-a-rag-pipeline-that-actually-retrieves-the-right-things-hero.png" type="image/png"/>
   </item>
 </channel></rss>

@@ -7515,5 +7515,84 @@
       "source": "Latent Space"
     },
     "og_image": "prompt-caching-cut-your-api-bill-without-touching-your-prompts-hero.png"
+  },
+  {
+    "slug": "structured-outputs-vs-tool-use-pick-the-right-contract-3",
+    "title": "Structured Outputs vs Tool Use: Pick the Right Contract",
+    "dek": "Two ways to constrain what an LLM returns — they look similar but fail differently, and mixing them up costs you.",
+    "date": "2026-12-11",
+    "published_at": "2026-12-11T21:44:45.432289+00:00",
+    "technique": "Structured Outputs & Tool Use",
+    "archetype": "comparison",
+    "skin": "side-by-side",
+    "tags": [
+      "structured-outputs",
+      "tool-use",
+      "agents",
+      "reliability",
+      "schema-design"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Here is a distinction I have to explain to almost every team I work with: structured outputs and tool use are not the same thing, even though both involve schemas and both feel like you are \"controlling\" the model. The confusion is understandable. In some SDKs they even share the same syntax. But the mental model behind each one is different, and when you pick the wrong one for a job, you end up with either a brittle integration or an agent that can't actually do anything.</p><p>Structured outputs is a contract about <em>shape</em>. You tell the model: whatever you decide to say, say it in this JSON format. The model is still the decision-maker — it just has to express its decision in a form your code can parse without try/except spaghetti. Tool use is a contract about <em>capability</em>. You hand the model a menu of actions it is allowed to take, and it chooses whether to call one, with what arguments. The model is now a planner, not just a responder. That difference matters enormously for what breaks in production.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Tool-use and structured-output recipes (calculators, SQL, customer service agents)."
+        },
+        "usage_note": "I reach for the Claude cookbooks when I need a quick, honest reference for how structured extraction actually behaves on messy real-world inputs — not toy examples.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic, json\n\nclient = anthropic.Anthropic()\n\nschema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"intent\": {\"type\": \"string\", \"enum\": [\"refund\", \"shipping\", \"product\", \"other\"]},\n        \"urgency\": {\"type\": \"string\", \"enum\": [\"low\", \"medium\", \"high\"]},\n        \"order_id\": {\"type\": [\"string\", \"null\"]}\n    },\n    \"required\": [\"intent\", \"urgency\", \"order_id\"]\n}\n\nmessage = client.messages.create(\n    model=\"claude-opus-4-5\",\n    max_tokens=256,\n    tools=[{\n        \"name\": \"classify_ticket\",\n        \"description\": \"Classify an incoming customer support ticket.\",\n        \"input_schema\": schema\n    }],\n    tool_choice={\"type\": \"tool\", \"name\": \"classify_ticket\"},\n    messages=[{\"role\": \"user\", \"content\": \"My order #8821 still hasn't arrived and I need it by tomorrow.\"}]\n)\n\nresult = message.content[0].input\nprint(json.dumps(result, indent=2))"
+        },
+        "example_output": "{\n  \"intent\": \"shipping\",\n  \"urgency\": \"high\",\n  \"order_id\": \"8821\"\n}"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Notice what that first example is actually doing: it is using a tool definition as a structured output trick. <code>tool_choice</code> is forced to a single tool, so the model can never decide <em>not</em> to call it. The \"tool\" has no implementation — there is no function that runs. The schema is just a shape enforcer. This is a legitimate pattern and I use it regularly for classification, extraction, and routing. But call it what it is: you are borrowing tool-use syntax to get reliable JSON. The moment you assume the model might also call a real function in the same turn, you have a design problem.</p><p>Real tool use looks different. The model sees multiple tools, decides which one (if any) fits the situation, constructs arguments, and your code actually executes something — a database query, an API call, a calculation. The failure modes shift entirely. With structured outputs, the risk is schema drift: your downstream code expects a field that the model stops populating, or an enum value you forgot to add. With genuine tool use, the risk is the model calling the wrong tool, hallucinating an argument value, or chaining two tool calls in an order that corrupts state. The Latent Space piece on decision models for security makes this concrete — hijacked tool calls are a real threat precisely because the model's planning step can be manipulated. Structured output extraction cannot be hijacked in the same way because there is nothing to execute.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Structured Outputs vs Tool Use",
+        "image": "structured-outputs-vs-tool-use-pick-the-right-contract-3-diagram-1.png",
+        "alt": "Comparison: Aspect, Structured Outputs, Tool Use"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "modelcontextprotocol/servers",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "note": "Reference MCP server implementations that expose tools to LLMs."
+        },
+        "usage_note": "I use the MCP reference servers when I need to show a client what a properly bounded tool surface looks like — explicit schemas, one responsibility per server.",
+        "code_example": {
+          "language": "python",
+          "code": "# Minimal MCP-style server exposing a single SQL read tool\nfrom mcp.server import Server\nfrom mcp.server.stdio import stdio_server\nfrom mcp import types\nimport sqlite3, json\n\napp = Server(\"readonly-db\")\n\n@app.list_tools()\nasync def list_tools():\n    return [types.Tool(\n        name=\"query_orders\",\n        description=\"Run a read-only SQL query against the orders table.\",\n        inputSchema={\n            \"type\": \"object\",\n            \"properties\": {\n                \"sql\": {\"type\": \"string\", \"description\": \"SELECT statement only\"}\n            },\n            \"required\": [\"sql\"]\n        }\n    )]\n\n@app.call_tool()\nasync def call_tool(name: str, arguments: dict):\n    if name != \"query_orders\":\n        raise ValueError(f\"Unknown tool: {name}\")\n    sql = arguments[\"sql\"].strip()\n    if not sql.upper().startswith(\"SELECT\"):\n        return [types.TextContent(type=\"text\", text=\"Error: only SELECT allowed\")]\n    conn = sqlite3.connect(\"orders.db\")\n    rows = conn.execute(sql).fetchmany(50)\n    return [types.TextContent(type=\"text\", text=json.dumps(rows))]\n\nif __name__ == \"__main__\":\n    import asyncio\n    asyncio.run(stdio_server(app))"
+        },
+        "example_output": "Tool registered: query_orders\nReceived call: query_orders {\"sql\": \"SELECT id, status FROM orders WHERE status = 'pending' LIMIT 5\"}\n[[1042, \"pending\"], [1055, \"pending\"], [1061, \"pending\"], [1078, \"pending\"], [1093, \"pending\"]]"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The MCP example enforces its own contract at the server boundary — not just in the schema, but in the handler itself. The SELECT-only guard is not something the model can reason its way around. That is the right instinct for real tool use: distrust the model's argument values enough to validate them before execution. The structured output pattern from the first example needs no such guard because nothing runs. When I am advising teams on where to draw this line, my rule is simple: if your code executes a side effect based on what the model returns, you are doing tool use and you need server-side validation. If you are just parsing the model's response into a typed object, you are doing structured extraction and your risk is entirely in schema maintenance. Both are useful. Neither one substitutes for the other.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "diagram",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "Decision Models for Security: Gemini Leads, Jev Is Leaky and Clef Costs Double",
+      "url": "https://latent.space/p/decision-models-security/",
+      "source": "Latent Space"
+    },
+    "og_image": "structured-outputs-vs-tool-use-pick-the-right-contract-3-hero.png"
   }
 ]
