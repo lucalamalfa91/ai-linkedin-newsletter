@@ -7594,5 +7594,56 @@
       "source": "Latent Space"
     },
     "og_image": "structured-outputs-vs-tool-use-pick-the-right-contract-3-hero.png"
+  },
+  {
+    "slug": "mcp-one-protocol-to-stop-reinventing-tool-integrations",
+    "title": "MCP: One Protocol to Stop Reinventing Tool Integrations",
+    "dek": "Model Context Protocol gives your AI agents a standard way to call tools — here's what that actually means in practice.",
+    "date": "2026-12-12",
+    "published_at": "2026-12-12T20:27:53.001344+00:00",
+    "technique": "Model Context Protocol (MCP)",
+    "archetype": "quick-hit",
+    "skin": "minimal",
+    "tags": [
+      "mcp",
+      "agents",
+      "tool-use",
+      "integrations"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Every enterprise AI project I've seen eventually hits the same wall: you have a model that can reason well, and a pile of internal tools — databases, APIs, ticketing systems — and you end up writing bespoke glue code for each one. Someone builds a Slack connector, someone else builds a Jira connector, and six months later you have six slightly different patterns for the same problem. Model Context Protocol is Anthropic's attempt to fix that with a single, open standard for how a model host talks to external tools and data sources. The pitch is simple: write a server once, plug it into any MCP-compatible client.</p><p>The architecture is straightforward. An MCP server exposes resources, tools, and prompts over a defined JSON-RPC interface. The client — your agent runtime, your IDE plugin, whatever — connects to that server and discovers what's available. No custom parsing, no one-off function signatures. The model asks for a tool, the protocol handles the negotiation. What this actually buys you is portability: an MCP server you write for one agent framework works in another without modification, which matters a lot when your clients are running three different orchestration stacks across different teams.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "modelcontextprotocol/servers",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "note": "Reference implementations and community MCP servers."
+        },
+        "usage_note": "I point teams at the official reference servers first because they show exactly how a production-quality MCP server is structured — including error handling and schema definitions — before anyone writes a line of custom code.",
+        "code_example": {
+          "language": "python",
+          "code": "from mcp.server import Server\nfrom mcp.server.stdio import stdio_server\nfrom mcp import types\n\napp = Server(\"demo-server\")\n\n@app.list_tools()\nasync def list_tools() -> list[types.Tool]:\n    return [\n        types.Tool(\n            name=\"query_inventory\",\n            description=\"Look up current stock levels for a product SKU.\",\n            inputSchema={\n                \"type\": \"object\",\n                \"properties\": {\n                    \"sku\": {\"type\": \"string\", \"description\": \"Product SKU\"}\n                },\n                \"required\": [\"sku\"]\n            }\n        )\n    ]\n\n@app.call_tool()\nasync def call_tool(name: str, arguments: dict) -> list[types.TextContent]:\n    if name == \"query_inventory\":\n        sku = arguments[\"sku\"]\n        stock = {\"SKU-001\": 142, \"SKU-002\": 0}.get(sku, -1)\n        return [types.TextContent(type=\"text\", text=f\"Stock for {sku}: {stock} units\")]\n    raise ValueError(f\"Unknown tool: {name}\")\n\nif __name__ == \"__main__\":\n    import asyncio\n    asyncio.run(stdio_server(app))"
+        },
+        "example_output": "Client connects via stdio transport\nServer initialized: demo-server\nTools available: ['query_inventory']\n\nTool call: query_inventory({\"sku\": \"SKU-001\"})\nStock for SKU-001: 142 units\n\nTool call: query_inventory({\"sku\": \"SKU-999\"})\nStock for SKU-999: -1 units"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The honest trade-off: MCP adds a layer. For a single-tool, single-model project it's probably overkill — you're better off with a direct function call. Where it earns its keep is when you have multiple agents, multiple teams, or a tool that needs to be reused across contexts. The protocol is also still maturing; schema versioning and authentication patterns are areas where you'll hit rough edges in real deployments. But the reference server implementations in the official repo are worth reading regardless, because they establish conventions — how to handle errors, how to describe tool schemas precisely — that most bespoke integrations get wrong anyway.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "GPT-6.3 Astra",
+      "url": "https://simonwillison.net/2026/Dec/11/gpt-63-astra/",
+      "source": "Simon Willison"
+    },
+    "og_image": "mcp-one-protocol-to-stop-reinventing-tool-integrations-hero.png"
   }
 ]

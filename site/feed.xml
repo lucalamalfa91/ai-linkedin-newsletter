@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>MCP: One Protocol to Stop Reinventing Tool Integrations</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/mcp-one-protocol-to-stop-reinventing-tool-integrations.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/mcp-one-protocol-to-stop-reinventing-tool-integrations.html</guid>
+    <pubDate>Sat, 12 Dec 2026 20:27:53 +0000</pubDate>
+    <description>Model Context Protocol gives your AI agents a standard way to call tools — here's what that actually means in practice.</description>
+    <category>mcp</category><category>agents</category><category>tool-use</category><category>integrations</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/mcp-one-protocol-to-stop-reinventing-tool-integrations-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Structured Outputs vs Tool Use: Pick the Right Contract</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-contract-3.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-contract-3.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Thu, 05 Nov 2026 12:58:40 +0000</pubDate>
     <description>Two ways to make LLMs behave predictably — they solve different problems and mixing them up costs you.</description>
     <category>structured-outputs</category><category>tool-use</category><category>agents</category><category>reliability</category><category>mcp</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/structured-outputs-vs-tool-use-pick-the-right-contract-2-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Prompt Caching: The Simplest Way to Cut Your API Bill</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-the-simplest-way-to-cut-your-api-bill.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-the-simplest-way-to-cut-your-api-bill.html</guid>
-    <pubDate>Wed, 04 Nov 2026 12:48:56 +0000</pubDate>
-    <description>Most teams overpay on inference because they resend the same context on every call — here's how to stop.</description>
-    <category>prompt-caching</category><category>cost-optimization</category><category>anthropic</category><category>inference</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-caching-the-simplest-way-to-cut-your-api-bill-hero.png" type="image/png"/>
   </item>
 </channel></rss>
