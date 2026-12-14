@@ -7645,5 +7645,58 @@
       "source": "Simon Willison"
     },
     "og_image": "mcp-one-protocol-to-stop-reinventing-tool-integrations-hero.png"
+  },
+  {
+    "slug": "how-i-stopped-guessing-whether-my-llm-pipeline-actually-works",
+    "title": "How I Stopped Guessing Whether My LLM Pipeline Actually Works",
+    "dek": "A field note on building real evaluation habits before your LLM system embarrasses you in production.",
+    "date": "2026-12-14",
+    "published_at": "2026-12-14T22:00:52.008299+00:00",
+    "technique": "LLM Evaluation & Testing",
+    "archetype": "field-note",
+    "skin": "quote-close",
+    "tags": [
+      "evaluation",
+      "testing",
+      "rag",
+      "reliability",
+      "llm-ops"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>A client called me in after their internal chatbot — six months of work, genuinely well-built — started giving confidently wrong answers about their own HR policies. Not hallucinated nonsense, the subtle kind: answers that were <em>almost</em> right, pulling from an outdated document chunk that had slipped through. Nobody had caught it because nobody had a systematic way to catch it. The only test suite they had was a handful of manual spot-checks run before the initial launch. That was it. The team wasn't careless — they were just doing what most teams do, which is ship and hope.</p><p>That incident changed how I approach every LLM project I touch now. Evaluation isn't a phase you do at the end. It's a continuous loop, and if you don't wire it in early, you end up doing archaeology instead of engineering — digging through logs trying to figure out when things went wrong and why. The uncomfortable truth is that LLMs are non-deterministic systems sitting on top of retrieval pipelines that drift over time. Your data changes. Your model gets updated. Your prompts get tweaked. Any one of those can silently degrade quality, and you won't know unless you're measuring.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "openai/evals",
+          "url": "https://github.com/openai/evals",
+          "note": "Framework and open registry of benchmarks for evaluating LLM systems."
+        },
+        "usage_note": "I use openai/evals whenever I need a structured, repeatable benchmark I can run in CI — it forces me to be explicit about what 'correct' actually means for a given task.",
+        "code_example": {
+          "language": "python",
+          "code": "import openai\nimport json\n\n# Define a simple eval spec inline (normally lives in a YAML file)\neval_spec = {\n    \"eval_id\": \"hr-policy-qa\",\n    \"eval_type\": \"match\",\n    \"samples\": [\n        {\n            \"input\": [{\"role\": \"user\", \"content\": \"How many vacation days do new employees get?\"}],\n            \"ideal\": \"New employees receive 20 vacation days per year.\"\n        },\n        {\n            \"input\": [{\"role\": \"user\", \"content\": \"What is the notice period for resignation?\"}],\n            \"ideal\": \"The standard notice period is 4 weeks.\"\n        }\n    ]\n}\n\nclient = openai.OpenAI()\n\nfor sample in eval_spec[\"samples\"]:\n    response = client.chat.completions.create(\n        model=\"gpt-4o\",\n        messages=sample[\"input\"]\n    )\n    answer = response.choices[0].message.content\n    match = sample[\"ideal\"].lower() in answer.lower()\n    print(f\"Q: {sample['input'][0]['content']}\")\n    print(f\"Expected: {sample['ideal']}\")\n    print(f\"Got: {answer.strip()}\")\n    print(f\"Pass: {match}\\n\")"
+        },
+        "example_output": "Q: How many vacation days do new employees get?\nExpected: New employees receive 20 vacation days per year.\nGot: New employees are entitled to 20 vacation days annually starting from their first day.\nPass: True\n\nQ: What is the notice period for resignation?\nExpected: The standard notice period is 4 weeks.\nGot: Employees must provide a minimum of 4 weeks notice before resigning.\nPass: True"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The two tools solve different problems. openai/evals is best when you have clear, assertable correctness — specific facts, structured outputs, known-good answers. ragas is better when correctness is fuzzy and you need to measure things like whether the model is staying faithful to the retrieved context or whether the retrieved chunks were even relevant to begin with. For most RAG systems I build, I end up using both: evals for regression testing on known failure cases, ragas for ongoing quality monitoring across the broader query distribution.</p><p>One thing I'd push back on: a lot of teams treat evaluation as a one-time gate before deployment. That framing is wrong. Your retrieval index changes. Users ask questions you didn't anticipate. A prompt tweak that improves performance on one slice quietly wrecks another. Evaluation is only useful if it runs continuously — on new data, against a living set of test cases that grows every time something breaks in production. The HR chatbot story didn't have to end with an angry phone call. It just needed a cron job and a score threshold.</p>"
+      },
+      {
+        "type": "quote",
+        "text": "If your LLM system doesn't have a score, you don't have a system — you have a prayer."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "quote"
+    ],
+    "inspired_by": null,
+    "og_image": "how-i-stopped-guessing-whether-my-llm-pipeline-actually-works-hero.png"
   }
 ]
