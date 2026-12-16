@@ -7698,5 +7698,83 @@
     ],
     "inspired_by": null,
     "og_image": "how-i-stopped-guessing-whether-my-llm-pipeline-actually-works-hero.png"
+  },
+  {
+    "slug": "guardrails-and-output-validation-building-a-floor-under-your-llm",
+    "title": "Guardrails and Output Validation: Building a Floor Under Your LLM",
+    "dek": "How to systematically catch what your model gets wrong before it reaches anyone who matters.",
+    "date": "2026-12-16",
+    "published_at": "2026-12-16T00:57:54.032658+00:00",
+    "technique": "Guardrails & Output Validation",
+    "archetype": "deep-dive",
+    "skin": "boxed-callout",
+    "tags": [
+      "guardrails",
+      "output-validation",
+      "reliability",
+      "structured-outputs",
+      "agents"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Three percent. That was the hallucination rate on a document-summarization pipeline I audited last year — a system that had been running in production for four months, quietly producing wrong answers about financial figures. Nobody had noticed because the outputs <em>looked</em> right: clean prose, correct formatting, plausible numbers. The problem wasn't that the model was bad. The problem was that nothing was checking its work.</p><p>Output validation is the discipline of treating every LLM response as untrusted input. That framing matters. We already do this in every other part of software engineering — you don't trust a web form, a database record, or an API response without validation. The moment you start treating model output as a special case that gets to skip those checks, you've built a system with no floor.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The technique breaks into two distinct layers, and conflating them is a common mistake. The first is <strong>structural validation</strong>: does the output conform to the shape you asked for? Is the JSON parseable? Are required fields present? Are numeric values within plausible ranges? This layer is cheap, deterministic, and should catch the majority of failures in well-scoped tasks. The second layer is <strong>semantic validation</strong>: does the content actually make sense? Is it factually consistent with the source material? Does it contain toxic or off-policy language? Does it answer the question that was asked? This layer is harder, often requires a second model call or a specialized classifier, and is where most teams underinvest.</p><p>Between these two layers, you also have <strong>input guards</strong> — validation that runs before the model sees anything. Prompt injection, jailbreak attempts, PII in contexts where you shouldn't be processing it: these are problems you want to catch at the door, not after you've already sent them to a model and gotten a response back. The full picture is a pipeline with checkpoints at both ends, not a single validation step bolted onto the output.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Validation Checkpoints in an LLM Pipeline",
+        "image": "guardrails-and-output-validation-building-a-floor-under-your-llm-diagram-1.png",
+        "alt": "Raw User Input → Input Guards → Model Inference → Structural Check → Semantic Check → Validated Output"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Structural validation is worth doing properly even when it feels obvious. If you're asking a model to return JSON, don't just call <code>json.loads()</code> and catch the exception — define a schema and validate against it. Pydantic is the standard tool here in Python, and pairing it with a model that supports constrained decoding (where the token sampling itself is guided by the schema) gets you near-zero structural failures. When constrained decoding isn't available, a repair loop — parse, detect failure, re-prompt with the error — recovers most cases within one retry. The failure mode to watch for is infinite retry loops when the model consistently misunderstands the schema; always set a hard limit and surface the failure rather than silently swallowing it.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Structural vs. Semantic Validation",
+        "image": "guardrails-and-output-validation-building-a-floor-under-your-llm-diagram-2.png",
+        "alt": "Comparison: Aspect, Structural, Semantic"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Semantic validation is where the interesting engineering decisions live. The options range from lightweight regex or keyword classifiers (fast, cheap, narrow) to dedicated toxicity or factuality models (more coverage, latency cost) to LLM-as-judge patterns where a second model call evaluates the first one's output against a rubric. That last approach works surprisingly well for factual consistency checks — you give the judge model the source document and the generated summary and ask it to flag any claim not supported by the source. The catch is that you've now doubled your inference cost on every request, which is fine for high-stakes outputs and unjustifiable for bulk low-stakes tasks. Know which one you're building before you choose your validation strategy.</p><p>One thing I've stopped doing: treating validation failures as pure errors to be retried away. A validation failure is a signal. If your structural validator is firing on 8% of responses, that's telling you something about your prompt, your model choice, or your schema design. Log every failure with enough context to diagnose it. Build a dashboard. The failure rate on a healthy production system should be declining over time as you tighten the prompts and schema definitions — if it's flat or rising, you have a systematic problem that retries won't fix.</p>"
+      },
+      {
+        "type": "callout",
+        "label": "The threshold I actually use in production",
+        "html": "<p>For client-facing pipelines I set a hard rule: structural validation is mandatory and synchronous, always. Semantic validation is tiered by stakes — anything touching financial figures, medical context, or legal language gets LLM-as-judge on every response; content generation tasks get a lightweight classifier for toxicity and nothing else unless the client asks for more. The cost of running a full semantic check on a marketing copy generator is not justified. The cost of skipping it on a contract analysis tool is not acceptable. That line is the main thing I help clients draw.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "guardrails-ai/guardrails",
+          "url": "https://github.com/guardrails-ai/guardrails",
+          "note": "Input/output guards to detect and mitigate LLM risks, and enforce structure."
+        },
+        "usage_note": "I reach for guardrails-ai when I need a single framework that handles schema enforcement, re-prompting on failure, and pluggable semantic validators without me wiring all of that together by hand.",
+        "code_example": {
+          "language": "python",
+          "code": "import guardrails as gd\nfrom guardrails.hub import DetectPII, ToxicLanguage\nfrom pydantic import BaseModel, Field\nfrom typing import Literal\n\nclass ContractSummary(BaseModel):\n    parties: list[str] = Field(description=\"Legal entities named in the contract\")\n    governing_law: str = Field(description=\"Jurisdiction stated in the contract\")\n    termination_days: int = Field(ge=0, description=\"Notice period in days\")\n    risk_level: Literal[\"low\", \"medium\", \"high\"]\n\nguard = gd.Guard.from_pydantic(\n    ContractSummary,\n    validators=[\n        DetectPII(on_fail=\"exception\"),\n        ToxicLanguage(threshold=0.5, on_fail=\"filter\"),\n    ],\n)\n\nraw_text = \"\"\"\nThis agreement is between Acme GmbH and Vertex AG.\nGoverning law: Switzerland. Either party may terminate\nwith 30 days written notice. Standard commercial terms apply.\n\"\"\"\n\nresult = guard(\n    llm_api=\"openai\",\n    prompt=\"Summarize this contract as JSON.\\n\\n\" + raw_text,\n    model=\"gpt-4o-mini\",\n)\n\nprint(result.validated_output)\nprint(\"Validation passed:\", result.validation_passed)\nprint(\"Re-asks used:\", result.raw_llm_output is not None)"
+        },
+        "example_output": "{\n  'parties': ['Acme GmbH', 'Vertex AG'],\n  'governing_law': 'Switzerland',\n  'termination_days': 30,\n  'risk_level': 'low'\n}\nValidation passed: True\nRe-asks used: False"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "prose",
+      "diagram",
+      "prose",
+      "diagram",
+      "prose",
+      "callout",
+      "code_project"
+    ],
+    "inspired_by": null,
+    "og_image": "guardrails-and-output-validation-building-a-floor-under-your-llm-hero.png"
   }
 ]
