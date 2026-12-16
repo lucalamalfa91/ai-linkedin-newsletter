@@ -7776,5 +7776,49 @@
     ],
     "inspired_by": null,
     "og_image": "guardrails-and-output-validation-building-a-floor-under-your-llm-hero.png"
+  },
+  {
+    "slug": "tracing-your-llm-app-won-t-tell-you-what-you-think-it-will",
+    "title": "Tracing Your LLM App Won't Tell You What You Think It Will",
+    "dek": "Most teams instrument their LLM pipelines and then stare at traces that answer the wrong questions entirely.",
+    "date": "2026-12-16",
+    "published_at": "2026-12-16T15:50:35.316735+00:00",
+    "technique": "LLM Observability & Tracing",
+    "archetype": "contrarian-take",
+    "skin": "quote-early",
+    "tags": [
+      "observability",
+      "tracing",
+      "llm-ops",
+      "evaluation",
+      "reliability"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Here is the uncomfortable truth about LLM observability: most teams set it up, feel briefly reassured, and then make exactly the same mistakes they were making before. They can now <em>see</em> the mistakes in a dashboard, which is not the same thing as fixing them. Tracing is sold as insight. What it actually gives you, out of the box, is latency numbers and token counts — which tells you almost nothing about whether your application is working.</p>"
+      },
+      {
+        "type": "callout",
+        "label": "The claim I'll defend here",
+        "html": "<p>Traces are infrastructure, not answers. The teams that get value from LLM observability are the ones who decided what \"good\" looks like before they ever wired up a tracing SDK — not after.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The pattern I see repeatedly in enterprise engagements goes like this: an engineering team ships a RAG pipeline or an agent, something starts misbehaving in production, and someone says \"we need observability.\" They integrate a tool, start capturing spans, and now they have a beautiful waterfall view of every retrieval call and every LLM invocation. What they don't have is any way to tell, from that trace alone, whether the answer the model gave was correct, helpful, or quietly wrong in a way the user just accepted and moved on from. Token counts and p95 latency are real metrics. They are just not the metrics that matter most for LLM quality.</p><p>The trace is a record of what happened mechanically. It doesn't carry signal about whether what happened was <em>good</em>. For that, you need evals — and evals require judgment calls that have to be made by humans, encoded into scorers, before the trace data means anything. Most teams skip that part because it's harder and less satisfying than installing a package.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>This is not an argument against tracing. I use Langfuse on essentially every production LLM project I run, and it's genuinely useful — but for specific things. I use it to catch regressions when I change a prompt, by comparing score distributions across versions. I use it to find the exact input that caused a failure, which I then add to my eval set. I use it to audit retrieval: are the chunks actually relevant, or is my embedding model quietly struggling with domain vocabulary? None of that value comes from the trace itself. It comes from the eval logic I attached to the trace. The trace is the scaffolding. Without the evals, you're just collecting structured logs and calling it insight.</p><p>If you're about to instrument your pipeline, do this first: write down three concrete things that would tell you your system is degrading. Not \"latency goes up\" — that's a symptom. I mean things like \"the model stops citing sources when it should\" or \"the retrieved context is from the wrong time period.\" If you can't write those down, your observability setup will produce data you don't know how to act on. Get the evals defined first, even crudely. Then wire up the tracing to feed them.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "callout",
+      "prose",
+      "prose"
+    ],
+    "inspired_by": null,
+    "og_image": "tracing-your-llm-app-won-t-tell-you-what-you-think-it-will-hero.png"
   }
 ]

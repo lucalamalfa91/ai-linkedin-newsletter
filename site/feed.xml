@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Tracing Your LLM App Won't Tell You What You Think It Will</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/tracing-your-llm-app-won-t-tell-you-what-you-think-it-will.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/tracing-your-llm-app-won-t-tell-you-what-you-think-it-will.html</guid>
+    <pubDate>Wed, 16 Dec 2026 15:50:35 +0000</pubDate>
+    <description>Most teams instrument their LLM pipelines and then stare at traces that answer the wrong questions entirely.</description>
+    <category>observability</category><category>tracing</category><category>llm-ops</category><category>evaluation</category><category>reliability</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/tracing-your-llm-app-won-t-tell-you-what-you-think-it-will-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Guardrails and Output Validation: Building a Floor Under Your LLM</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/guardrails-and-output-validation-building-a-floor-under-your-llm.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/guardrails-and-output-validation-building-a-floor-under-your-llm.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Mon, 09 Nov 2026 13:39:48 +0000</pubDate>
     <description>Most teams bolt on output validation as an afterthought. That's the wrong mental model entirely.</description>
     <category>guardrails</category><category>output-validation</category><category>reliability</category><category>llm-safety</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/guardrails-are-not-a-safety-net-they-are-a-contract-2-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>How to Actually Know If Your LLM System Is Working</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-actually-know-if-your-llm-system-is-working.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-actually-know-if-your-llm-system-is-working.html</guid>
-    <pubDate>Sat, 07 Nov 2026 11:33:35 +0000</pubDate>
-    <description>A systematic approach to evaluating LLM outputs so you can ship with confidence, not hope.</description>
-    <category>evaluation</category><category>testing</category><category>rag</category><category>reliability</category><category>llm-ops</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-actually-know-if-your-llm-system-is-working-hero.png" type="image/png"/>
   </item>
 </channel></rss>
