@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>What You Put in the Context Window Is Your Real Architecture</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/what-you-put-in-the-context-window-is-your-real-architecture.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/what-you-put-in-the-context-window-is-your-real-architecture.html</guid>
+    <pubDate>Fri, 18 Dec 2026 10:58:19 +0000</pubDate>
+    <description>Most context problems aren't model problems — they're information design problems you can fix yourself.</description>
+    <category>context-engineering</category><category>long-context</category><category>prompt-design</category><category>architecture</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/what-you-put-in-the-context-window-is-your-real-architecture-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>How to Red-Team Your LLM Before Someone Else Does</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-red-team-your-llm-before-someone-else-does.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-red-team-your-llm-before-someone-else-does.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Wed, 11 Nov 2026 12:28:17 +0000</pubDate>
     <description>Adversarial testing is not a compliance checkbox — here is how to run it systematically against real prompts.</description>
     <category>red-teaming</category><category>safety</category><category>testing</category><category>prompt-engineering</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/red-teaming-your-llm-before-someone-else-does-it-for-you-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>How to Add Tracing to Your LLM Pipeline Before It Burns You</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-add-tracing-to-your-llm-pipeline-before-it-burns-you.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-add-tracing-to-your-llm-pipeline-before-it-burns-you.html</guid>
-    <pubDate>Tue, 10 Nov 2026 13:17:40 +0000</pubDate>
-    <description>A practical guide to instrumenting LLM calls so you can debug failures, measure latency, and catch regressions before users do.</description>
-    <category>observability</category><category>tracing</category><category>llm-ops</category><category>debugging</category><category>production</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-add-tracing-to-your-llm-pipeline-before-it-burns-you-hero.png" type="image/png"/>
   </item>
 </channel></rss>

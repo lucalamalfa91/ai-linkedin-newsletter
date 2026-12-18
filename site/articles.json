@@ -7916,5 +7916,56 @@
     ],
     "inspired_by": null,
     "og_image": "how-to-red-team-your-llm-before-someone-else-does-hero.png"
+  },
+  {
+    "slug": "what-you-put-in-the-context-window-is-your-real-architecture",
+    "title": "What You Put in the Context Window Is Your Real Architecture",
+    "dek": "Most context problems aren't model problems — they're information design problems you can fix yourself.",
+    "date": "2026-12-18",
+    "published_at": "2026-12-18T10:58:19.891890+00:00",
+    "technique": "Context Engineering & Long-Context Management",
+    "archetype": "quick-hit",
+    "skin": "minimal",
+    "tags": [
+      "context-engineering",
+      "long-context",
+      "prompt-design",
+      "architecture"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Token limits keep expanding — 200k, one million, more on the way — and the instinct is to just dump everything in and let the model sort it out. That instinct is wrong. A bloated context isn't a free lunch; it's a tax. Retrieval quality degrades, latency climbs, costs scale linearly, and the model's attention gets diluted across material that has no business being there. The constraint was never really the window size. It was always deciding what belongs inside it.</p><p>Context engineering is the discipline of making that decision deliberately. It means structuring documents before they go in, not after. It means ordering information so the most decision-relevant content sits near the top or the bottom — not buried in the middle where attention is weakest. It means using sub-agents to pre-digest large corpora so the orchestrator only ever sees summaries and extracted facts, not raw PDFs. The model doesn't reward you for giving it more; it rewards you for giving it the right things in the right order.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Long-context and context-management patterns (PDF uploads, sub-agents)."
+        },
+        "usage_note": "I reach for the Claude cookbooks when I need a battle-tested pattern for handling multi-document inputs without paying the full token cost of naive concatenation.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\nimport base64\nfrom pathlib import Path\n\nclient = anthropic.Anthropic()\n\ndef summarize_pdf_before_synthesis(pdf_path: str, focus_question: str) -> str:\n    \"\"\"Pre-digest a PDF with a sub-agent before it touches the main context.\"\"\"\n    pdf_data = base64.standard_b64encode(Path(pdf_path).read_bytes()).decode()\n\n    extraction = client.messages.create(\n        model=\"claude-opus-4-5\",\n        max_tokens=512,\n        messages=[{\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"document\",\n                 \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\",\n                            \"data\": pdf_data}},\n                {\"type\": \"text\",\n                 \"text\": f\"Extract only the facts relevant to this question: {focus_question}. \"\n                         \"Be terse. Omit anything unrelated.\"}\n            ]\n        }]\n    )\n    return extraction.content[0].text\n\n# Main orchestrator only sees the compressed extract, not the raw PDF\nextract = summarize_pdf_before_synthesis(\"contract_2024.pdf\", \"What are the termination clauses?\")\nprint(extract)"
+        },
+        "example_output": "Termination clauses (Section 12):\n- Either party may terminate with 30 days written notice.\n- Immediate termination permitted for material breach uncured after 14 days.\n- Client owes pro-rated fees through termination date; no refund on prepaid amounts.\n- Non-disparagement obligations survive termination for 24 months."
+      },
+      {
+        "type": "prose",
+        "html": "<p>The pattern above — a focused sub-agent that reads the raw document and returns only what the orchestrator actually needs — is the single highest-leverage move I make when context starts misbehaving. It keeps the main prompt tight, it's cheap to iterate on the extraction prompt independently, and it composes cleanly when you have ten documents instead of one. The failure mode to watch: if your focus question is vague, the extract will be vague too, and you've just moved the garbage further upstream. Write the extraction prompt like you'd write a good search query — specific, constrained, unambiguous.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "Top 5 AI Software Development Trends of 2026",
+      "url": "https://latent.space/p/top-5-ai-dev-trends-2026/",
+      "source": "Latent Space"
+    },
+    "og_image": "what-you-put-in-the-context-window-is-your-real-architecture-hero.png"
   }
 ]
