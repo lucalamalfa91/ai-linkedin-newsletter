@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Dense Embeddings vs. Keyword Search: Choosing the Right Retrieval Foundation</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation.html</guid>
+    <pubDate>Sat, 19 Dec 2026 10:30:04 +0000</pubDate>
+    <description>Before you wire up a vector database, understand what embeddings actually cost you compared to plain keyword search.</description>
+    <category>embeddings</category><category>vector-search</category><category>retrieval</category><category>rag</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>What You Put in the Context Window Is Your Real Architecture</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/what-you-put-in-the-context-window-is-your-real-architecture.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/what-you-put-in-the-context-window-is-your-real-architecture.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Thu, 12 Nov 2026 13:33:54 +0000</pubDate>
     <description>How I stopped stuffing prompts and started engineering context — and what changed when I did.</description>
     <category>context-engineering</category><category>long-context</category><category>prompt-design</category><category>agents</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/your-context-window-is-a-workspace-not-a-dump-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Red-Teaming Your LLM Before Someone Else Does It For You</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-your-llm-before-someone-else-does-it-for-you.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/red-teaming-your-llm-before-someone-else-does-it-for-you.html</guid>
-    <pubDate>Wed, 11 Nov 2026 12:28:17 +0000</pubDate>
-    <description>Adversarial testing is not a compliance checkbox — here is how to run it systematically against real prompts.</description>
-    <category>red-teaming</category><category>safety</category><category>testing</category><category>prompt-engineering</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/red-teaming-your-llm-before-someone-else-does-it-for-you-hero.png" type="image/png"/>
   </item>
 </channel></rss>

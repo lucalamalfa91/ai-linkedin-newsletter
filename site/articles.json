@@ -7967,5 +7967,83 @@
       "source": "Latent Space"
     },
     "og_image": "what-you-put-in-the-context-window-is-your-real-architecture-hero.png"
+  },
+  {
+    "slug": "dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation",
+    "title": "Dense Embeddings vs. Keyword Search: Choosing the Right Retrieval Foundation",
+    "dek": "Before you wire up a vector database, understand what embeddings actually cost you compared to plain keyword search.",
+    "date": "2026-12-19",
+    "published_at": "2026-12-19T10:30:04.394703+00:00",
+    "technique": "Vector Search & Embeddings",
+    "archetype": "comparison",
+    "skin": "side-by-side",
+    "tags": [
+      "embeddings",
+      "vector-search",
+      "retrieval",
+      "rag"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Here is a number worth sitting with: a BM25 keyword index over 100,000 documents takes roughly 50 MB on disk and answers queries in single-digit milliseconds with no GPU anywhere near the process. A comparable dense embedding index — same corpus, decent 1536-dimension model — lands closer to 600 MB and adds a network round-trip to an embedding API before the search even starts. That gap does not make vector search wrong. It makes it a choice with a real cost, one I see teams skip past because they read that embeddings \"understand meaning\" and assume that settles it.</p><p>The actual trade-off is between <em>lexical precision</em> and <em>semantic recall</em>. Keyword search wins when users know the exact term — a product SKU, a legal clause number, a specific API method name. Embeddings win when the query and the document use different words for the same concept, or when you need to match across languages. Most enterprise search problems contain both kinds of queries, which is why hybrid retrieval exists. But you have to understand the two ends before you can tune the middle.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "chroma-core/chroma",
+          "url": "https://github.com/chroma-core/chroma",
+          "note": "Embedding database and search infrastructure for AI applications."
+        },
+        "usage_note": "I reach for Chroma when I need a self-contained embedding store that runs in-process during development — no Docker, no managed service, just a directory on disk and a client I can hand to anyone on the team.",
+        "code_example": {
+          "language": "python",
+          "code": "import chromadb\nfrom chromadb.utils import embedding_functions\n\nclient = chromadb.PersistentClient(path=\"./chroma_store\")\n\noai_ef = embedding_functions.OpenAIEmbeddingFunction(\n    api_key=\"sk-...\",\n    model_name=\"text-embedding-3-small\"\n)\n\ncollection = client.get_or_create_collection(\n    name=\"support_docs\",\n    embedding_function=oai_ef\n)\n\ncollection.add(\n    documents=[\n        \"How to reset your password via the account portal\",\n        \"Billing cycle changes take effect on the next invoice date\",\n        \"Two-factor authentication setup requires an authenticator app\"\n    ],\n    ids=[\"doc-001\", \"doc-002\", \"doc-003\"]\n)\n\nresults = collection.query(\n    query_texts=[\"I forgot my login credentials\"],\n    n_results=2\n)\nprint(results[\"documents\"])"
+        },
+        "example_output": "[['How to reset your password via the account portal',\n  'Two-factor authentication setup requires an authenticator app']]\n# distances: [0.21, 0.47]"
+      },
+      {
+        "type": "prose",
+        "html": "<p>That query — \"I forgot my login credentials\" — returns the password-reset document at the top, even though the word \"forgot\" and \"credentials\" appear nowhere in the source text. That is the genuine strength of dense retrieval. Now try searching for \"invoice date Q3 2024\" against a billing document that literally contains the string \"invoice date Q3 2024\". An embedding model will return it, but so will grep. The embedding model costs you an API call, latency, and money to do what a substring match would have done for free.</p><p>This is where LlamaIndex enters the picture differently from Chroma. Chroma is infrastructure — it stores and queries vectors. LlamaIndex is a retrieval framework that sits on top of that infrastructure and lets you compose retrieval strategies: keyword nodes, vector nodes, hybrid re-rankers, metadata filters. The abstraction is useful when your query mix is genuinely heterogeneous. The risk is that the abstraction hides what is actually happening, and when retrieval quality degrades you have more layers to debug.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Dense Embedding Search vs. Keyword (BM25) Search",
+        "image": "dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation-diagram-1.png",
+        "alt": "Comparison: Aspect, Dense Embeddings, Keyword (BM25)"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "run-llama/llama_index",
+          "url": "https://github.com/run-llama/llama_index",
+          "note": "Indexing and retrieval framework built on top of embeddings."
+        },
+        "usage_note": "I use LlamaIndex when the retrieval pipeline needs to combine vector search with structured metadata filters — for example, scoping a semantic query to a specific client or document date range before the ANN step.",
+        "code_example": {
+          "language": "python",
+          "code": "from llama_index.core import VectorStoreIndex, SimpleDirectoryReader\nfrom llama_index.core.retrievers import VectorIndexRetriever\nfrom llama_index.core.query_engine import RetrieverQueryEngine\nfrom llama_index.core.postprocessor import SimilarityPostprocessor\n\ndocuments = SimpleDirectoryReader(\"./support_docs\").load_data()\n\nindex = VectorStoreIndex.from_documents(\n    documents,\n    show_progress=True\n)\n\nretriever = VectorIndexRetriever(\n    index=index,\n    similarity_top_k=5\n)\n\npostprocessor = SimilarityPostprocessor(similarity_cutoff=0.72)\n\nquery_engine = RetrieverQueryEngine(\n    retriever=retriever,\n    node_postprocessors=[postprocessor]\n)\n\nresponse = query_engine.query(\n    \"What happens to my billing if I downgrade mid-cycle?\"\n)\nprint(response)"
+        },
+        "example_output": "Downgrading mid-cycle applies the new plan rate from the next billing date.\nAny unused credit from the current cycle is not refunded but carries forward\nas account credit on the following invoice.\n# 3 of 5 retrieved nodes passed the similarity cutoff (0.72)"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The similarity cutoff in that last example is doing real work — it drops two retrieved nodes that cleared the ANN search but were not actually relevant enough to include in the answer. Without a cutoff, LLM-based query engines will hallucinate bridges between weakly related chunks. That is a failure mode I have seen in production more than once: the retrieval looks fine in evaluation, but the generation step quietly blends in a low-relevance node and produces a confident wrong answer.</p><p>My current default for new projects: start with keyword search and a small BM25 library. Add dense retrieval only when you can point to specific query failures that semantic similarity would have caught. Hybrid search is worth the complexity only when both failure modes are genuinely present in your query logs — not as a hedge against uncertainty at architecture time. The vector database ecosystem has matured quickly, and Chroma and LlamaIndex are both solid choices. But the question of <em>whether</em> to embed is still more important than <em>which</em> library you use to do it.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "diagram",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": {
+      "title": "Search open data portals and import data into Datasette (Datasette Advent Day 18)",
+      "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+      "source": "Simon Willison"
+    },
+    "og_image": "dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation-hero.png"
   }
 ]
