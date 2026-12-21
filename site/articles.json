@@ -8045,5 +8045,61 @@
       "source": "Simon Willison"
     },
     "og_image": "dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation-hero.png"
+  },
+  {
+    "slug": "what-happens-to-your-agent-after-the-conversation-ends",
+    "title": "What Happens to Your Agent After the Conversation Ends",
+    "dek": "How to design agent memory that actually persists, without turning your state layer into a liability.",
+    "date": "2026-12-21",
+    "published_at": "2026-12-21T12:41:05.893951+00:00",
+    "technique": "Agent Memory & State Management",
+    "archetype": "field-note",
+    "skin": "quote-close",
+    "tags": [
+      "agents",
+      "memory",
+      "state-management",
+      "langgraph"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>A client called me in January about an agent they'd built for their procurement team. It had been running for six weeks, looked great in demos, and the users had completely stopped trusting it. The problem wasn't the LLM. It was that every session started from zero. The agent had no idea it had already asked the same clarifying questions three times that week to the same person. No memory of approved vendors, past decisions, nothing. From the user's side, it felt like talking to someone with amnesia. They'd stopped feeding it good information because why bother — it'll forget anyway.</p><p>That's the failure mode nobody talks about when they're shipping their first agent. Everyone obsesses over tool calling and prompt quality, then wires up a stateless loop and calls it done. State management isn't a nice-to-have you bolt on later. It's the thing that determines whether your agent behaves like a colleague or a goldfish.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "langchain-ai/langgraph",
+          "url": "https://github.com/langchain-ai/langgraph",
+          "note": "Stateful agent graphs with built-in persistence and memory."
+        },
+        "usage_note": "I reach for LangGraph specifically when an agent needs durable, inspectable state across turns — not just a chat buffer, but a typed graph where every node can read and write to a shared state object that persists to a real backend.",
+        "code_example": {
+          "language": "python",
+          "code": "from langgraph.graph import StateGraph, END\nfrom langgraph.checkpoint.sqlite import SqliteSaver\nfrom typing import TypedDict, List\n\nclass AgentState(TypedDict):\n    user_id: str\n    messages: List[dict]\n    approved_vendors: List[str]\n    pending_decisions: List[str]\n\ndef fetch_context(state: AgentState) -> AgentState:\n    # In production this would hit your data layer\n    state[\"approved_vendors\"] = [\"Acme Corp\", \"GlobalSupply AG\"]\n    return state\n\ndef respond(state: AgentState) -> AgentState:\n    last_msg = state[\"messages\"][-1][\"content\"]\n    vendors = \", \".join(state[\"approved_vendors\"])\n    reply = f\"Based on your approved vendors ({vendors}), here's my suggestion for: {last_msg}\"\n    state[\"messages\"].append({\"role\": \"assistant\", \"content\": reply})\n    return state\n\nbuilder = StateGraph(AgentState)\nbuilder.add_node(\"fetch_context\", fetch_context)\nbuilder.add_node(\"respond\", respond)\nbuilder.set_entry_point(\"fetch_context\")\nbuilder.add_edge(\"fetch_context\", \"respond\")\nbuilder.add_edge(\"respond\", END)\n\nmemory = SqliteSaver.from_conn_string(\"agent_state.db\")\ngraph = builder.compile(checkpointer=memory)\n\nresult = graph.invoke(\n    {\"user_id\": \"u_42\", \"messages\": [{\"role\": \"user\", \"content\": \"Who should I order packaging from?\"}], \"approved_vendors\": [], \"pending_decisions\": []},\n    config={\"configurable\": {\"thread_id\": \"u_42_session_1\"}}\n)"
+        },
+        "example_output": "# State persisted to agent_state.db under thread_id 'u_42_session_1'\n# On next invocation with same thread_id, approved_vendors and message history reload automatically\n# result['messages'][-1]['content']:\n# 'Based on your approved vendors (Acme Corp, GlobalSupply AG), here's my suggestion for: Who should I order packaging from?'"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The key design decision in LangGraph is that state is a typed dict that gets checkpointed at every node transition. That means you can resume a thread mid-graph after a failure, audit exactly what the agent knew at each step, and — critically — scope memory to the right granularity. Thread-level state for a single conversation. User-level state for things that should persist across sessions. Org-level state for shared knowledge like vendor lists or policy rules. Getting those scopes wrong is where most teams go sideways: they dump everything into the conversation buffer and wonder why the context window bloats, or they store nothing and wonder why users feel like they're being ignored.</p><p>One thing worth saying plainly: persistent state is also persistent debt. Every field you add to your state schema is something you'll need to migrate when requirements change, something that can go stale, something a bad tool call can corrupt. I've seen agents develop subtle bugs because an old decision sat in state for weeks and quietly poisoned later reasoning. Treat your state schema with the same discipline you'd give a database schema — version it, validate it, and don't just append fields because it's convenient.</p>"
+      },
+      {
+        "type": "quote",
+        "text": "An agent without memory isn't an agent — it's an expensive autocomplete that forgets it met you yesterday."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "quote"
+    ],
+    "inspired_by": {
+      "title": "The Battle for the Context Layer: Why Databricks Open-Sourced Unity Ontology",
+      "url": "https://latent.space/p/databricks-unity-ontology/",
+      "source": "Latent Space"
+    },
+    "og_image": "what-happens-to-your-agent-after-the-conversation-ends-hero.png"
   }
 ]

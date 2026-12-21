@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>What Happens to Your Agent After the Conversation Ends</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/what-happens-to-your-agent-after-the-conversation-ends.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/what-happens-to-your-agent-after-the-conversation-ends.html</guid>
+    <pubDate>Mon, 21 Dec 2026 12:41:05 +0000</pubDate>
+    <description>How to design agent memory that actually persists, without turning your state layer into a liability.</description>
+    <category>agents</category><category>memory</category><category>state-management</category><category>langgraph</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/what-happens-to-your-agent-after-the-conversation-ends-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Dense Embeddings vs. Keyword Search: Choosing the Right Retrieval Foundation</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/dense-embeddings-vs-keyword-search-choosing-the-right-retrieval-foundation.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Fri, 13 Nov 2026 12:53:58 +0000</pubDate>
     <description>Raw vector search and a full retrieval framework solve different problems — here's how to pick the right one.</description>
     <category>vector-search</category><category>embeddings</category><category>retrieval</category><category>rag</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/dense-retrieval-vs-semantic-index-choosing-your-embedding-strategy-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Your Context Window Is a Workspace, Not a Dump</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/your-context-window-is-a-workspace-not-a-dump.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/your-context-window-is-a-workspace-not-a-dump.html</guid>
-    <pubDate>Thu, 12 Nov 2026 13:33:54 +0000</pubDate>
-    <description>How I stopped stuffing prompts and started engineering context — and what changed when I did.</description>
-    <category>context-engineering</category><category>long-context</category><category>prompt-design</category><category>agents</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/your-context-window-is-a-workspace-not-a-dump-hero.png" type="image/png"/>
   </item>
 </channel></rss>
