@@ -8101,5 +8101,87 @@
       "source": "Latent Space"
     },
     "og_image": "what-happens-to-your-agent-after-the-conversation-ends-hero.png"
+  },
+  {
+    "slug": "prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks",
+    "title": "Prompt Engineering Is a Design Discipline, Not a Bag of Tricks",
+    "dek": "How to approach prompt construction systematically — from task decomposition to evaluation loops — so your outputs actually hold up.",
+    "date": "2026-12-22",
+    "published_at": "2026-12-22T12:27:15.140022+00:00",
+    "technique": "Prompt Engineering & Optimization",
+    "archetype": "deep-dive",
+    "skin": "boxed-callout",
+    "tags": [
+      "prompt-engineering",
+      "llm-design",
+      "evaluation",
+      "reliability",
+      "enterprise-ai"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most teams treat prompt engineering like seasoning — something you add at the end when the dish doesn't taste right. A little more context here, a \"think step by step\" there, and you ship it. That approach works until it doesn't, and when it breaks it breaks in production, in front of a client, in a way that's hard to explain. The problem isn't that the prompts are bad. The problem is that there was never a design process behind them.</p><p>Prompt engineering is a design discipline in the same sense that API design or schema design is. The decisions you make early — how you frame the task, what constraints you encode, what format you demand — propagate forward through everything downstream. A retrieval pipeline built on top of a vaguely specified prompt is fragile by construction. Getting this right requires treating the prompt as a first-class artifact, not a configuration string you'll clean up later.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The first thing to get clear on is what the prompt is actually doing. There are roughly three jobs a prompt can perform: it can <strong>specify a task</strong> (what the model should produce), it can <strong>constrain a behavior</strong> (what the model must not do, or how it must format output), and it can <strong>provide context</strong> (what the model needs to know that it can't infer). Most prompts conflate all three in a single paragraph, which makes them hard to debug when something goes wrong. When a prompt misbehaves, you need to know which job is failing. That's much easier if you've kept the jobs separate.</p><p>Task specification is the part most people get roughly right on the first try. The constraint layer is where things get subtle. Negative constraints — \"don't mention competitors,\" \"don't generate numbered lists\" — are notoriously unreliable unless they're reinforced by positive framing. Instead of \"don't use bullet points,\" say \"respond in continuous prose paragraphs.\" Instead of \"don't be vague,\" say \"every claim must reference a specific number, date, or named entity.\" The model responds far better to being told what to do than what to avoid.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Prompt Design Cycle",
+        "image": "prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks-diagram-1.png",
+        "alt": "Define Task → Separate Constraints → Draft & Inject Context → Run Eval Suite → Iterate on Failures → Version & Ship"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Evaluation is where most prompt engineering efforts collapse. Teams write a prompt, test it on five examples by eye, and call it done. The issue is that LLMs are good at the typical case and quietly wrong on the edge cases — and enterprise workloads are full of edge cases. What you need is a small but representative eval set built before you finalize the prompt, not after. Even 30-50 examples with known-good outputs is enough to catch regressions when you tweak wording. Without that, you're flying blind every time you change something.</p><p>There's a practical structure I return to often: write the prompt, write a failure mode hypothesis (\"I think it will hallucinate when the input contains no relevant data\"), then deliberately construct inputs that probe that hypothesis. If the hypothesis is confirmed, fix the prompt and re-run. This is not glamorous work. It is the work. The teams I've seen ship reliable LLM features are the ones who treat prompt iteration like test-driven development — the eval suite comes first, the prompt is written to pass it.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Implicit vs. Explicit Prompt Structure",
+        "image": "prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks-diagram-2.png",
+        "alt": "Comparison: Aspect, Implicit / Ad-hoc, Explicit / Structured"
+      },
+      {
+        "type": "prose",
+        "html": "<p>One thing worth naming plainly: the prompt is not the only lever. Token budget, model temperature, and output format constraints interact with the prompt text in ways that aren't always obvious. A prompt that works well at temperature 0 may produce inconsistent results at 0.7 — not because the prompt is wrong, but because the generation regime changed. When you're debugging a reliability issue, check the full configuration, not just the text. I've spent hours refining a prompt only to discover the actual fix was switching from a free-form JSON instruction to a structured output schema enforced at the API level.</p>"
+      },
+      {
+        "type": "callout",
+        "label": "My non-negotiable prompt hygiene rules",
+        "html": "<p>Every production prompt I deploy goes through the same checklist before it ships: the task, constraints, and context are in separate labeled sections; there's a positive-framing version of every negative constraint; there's an eval set of at least 30 examples with expected outputs; and the prompt is stored in version control alongside the code that calls it — not hardcoded in a notebook, not in a config file nobody reads. When a client asks me why their LLM feature is inconsistent, the answer is almost always that one of these four things was skipped.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Worked prompt-design examples across classification, RAG, and summarization."
+        },
+        "usage_note": "I use the Claude cookbooks as a reference when scoping new prompt designs — the classification and RAG examples show concrete structural patterns I can adapt rather than starting from scratch.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\n# --- Structured prompt: separate task, constraints, and context ---\nSYSTEM_PROMPT = \"\"\"\nYou are a document classifier for a financial services firm.\n\nTASK:\nClassify the user-supplied document excerpt into exactly one of these categories:\n- contract\n- invoice\n- regulatory_filing\n- internal_memo\n- unknown\n\nCONSTRAINTS:\nRespond with a JSON object containing two keys: 'category' and 'confidence'.\n'confidence' must be one of: high, medium, low.\nDo not include any text outside the JSON object.\n\nCONTEXT:\nDocuments may be incomplete or poorly formatted. When in doubt, prefer 'unknown'\nover a low-confidence guess in a named category.\n\"\"\"\n\ndocument_excerpt = \"\"\"\nPursuant to Section 4(a)(2) of the Securities Act of 1933, the issuer hereby\ncertifies that the offering described herein is exempt from registration...\n\"\"\"\n\nresponse = client.messages.create(\n    model=\"claude-opus-4-5\",\n    max_tokens=256,\n    system=SYSTEM_PROMPT,\n    messages=[\n        {\"role\": \"user\", \"content\": f\"<doc>\\n{document_excerpt.strip()}\\n</doc>\"}\n    ]\n)\n\nprint(response.content[0].text)"
+        },
+        "example_output": "{\\n  \\\"category\\\": \\\"regulatory_filing\\\",\\n  \\\"confidence\\\": \\\"high\\\"\\n}"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "prose",
+      "diagram",
+      "prose",
+      "diagram",
+      "prose",
+      "callout",
+      "code_project"
+    ],
+    "inspired_by": {
+      "title": "Top 5 AI Software Development Trends of 2026",
+      "url": "https://latent.space/p/top-5-ai-dev-trends-2026/",
+      "source": "Latent Space"
+    },
+    "og_image": "prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks-hero.png"
   }
 ]
