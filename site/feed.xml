@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>Stop Reaching for Fine-Tuning Before You've Exhausted Prompting</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting.html</guid>
+    <pubDate>Wed, 23 Dec 2026 12:01:04 +0000</pubDate>
+    <description>Most teams fine-tune too early, waste weeks, and end up with a model that's harder to maintain than a well-written prompt.</description>
+    <category>fine-tuning</category><category>prompting</category><category>llm-strategy</category><category>enterprise-ai</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Prompt Engineering Is a Design Discipline, Not a Bag of Tricks</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Mon, 16 Nov 2026 13:23:59 +0000</pubDate>
     <description>Most teams treat prompts as afterthoughts. Here's why that framing costs you more than any model upgrade ever will.</description>
     <category>prompt-engineering</category><category>llm-design</category><category>reliability</category><category>enterprise-ai</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-engineering-is-not-a-skill-gap-it-s-a-design-problem-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Agent Memory &amp; State Management: What Actually Persists Between Steps</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/agent-memory-state-management-what-actually-persists-between-steps.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/agent-memory-state-management-what-actually-persists-between-steps.html</guid>
-    <pubDate>Sat, 14 Nov 2026 11:58:21 +0000</pubDate>
-    <description>Most agent failures trace back to bad memory design, not bad models — here's how to fix that.</description>
-    <enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/agent-memory-state-management-what-actually-persists-between-steps-hero.png" type="image/png"/>
   </item>
 </channel></rss>

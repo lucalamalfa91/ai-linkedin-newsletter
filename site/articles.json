@@ -8183,5 +8183,48 @@
       "source": "Latent Space"
     },
     "og_image": "prompt-engineering-is-a-design-discipline-not-a-bag-of-tricks-hero.png"
+  },
+  {
+    "slug": "stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting",
+    "title": "Stop Reaching for Fine-Tuning Before You've Exhausted Prompting",
+    "dek": "Most teams fine-tune too early, waste weeks, and end up with a model that's harder to maintain than a well-written prompt.",
+    "date": "2026-12-23",
+    "published_at": "2026-12-23T12:01:04.723850+00:00",
+    "technique": "Fine-Tuning vs. Prompting",
+    "archetype": "contrarian-take",
+    "skin": "quote-early",
+    "tags": [
+      "fine-tuning",
+      "prompting",
+      "llm-strategy",
+      "enterprise-ai"
+    ],
+    "blocks": [
+      {
+        "type": "callout",
+        "label": "The claim I'll defend here",
+        "html": "<p>Fine-tuning is a data engineering project disguised as a modeling project. Most enterprise teams aren't ready for it, and the gap a good prompt can't close is smaller than the vendors selling GPU hours want you to believe.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Every few months I sit across from an engineering team that has decided, with real conviction, that they need to fine-tune. The reasoning is always some version of the same story: the model doesn't quite sound right, or it keeps ignoring a formatting rule, or it takes too long to explain the context in every prompt. These are real problems. But they are almost never problems that require fine-tuning to fix. They are problems that require more careful prompting, a better system prompt, or — at most — a retrieval layer in front of the base model. The fine-tuning instinct kicks in before the prompting work is actually done.</p><p>Here is the trade-off that gets glossed over in every fine-tuning pitch: a fine-tuned model is a snapshot. The moment your base model provider ships a better version — better reasoning, lower latency, cheaper tokens — your fine-tuned weights don't automatically benefit. You're either stuck on the old base, or you're re-running your entire training pipeline on the new one. A prompt, by contrast, travels with the model. Update the model, your prompt still works, usually without touching a line. That operational cost is real, and teams almost never account for it upfront.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Where does fine-tuning actually earn its place? A few narrow situations: you have thousands of high-quality labeled examples and a task where style or domain vocabulary is so specific that no amount of in-context examples will close the gap. Think a highly regulated industry with its own terminology, or a task where the output format is so constrained that few-shot examples balloon the prompt to the point of being economically absurd. Even then, the right first question is whether retrieval-augmented generation solves the domain knowledge problem before you touch training at all.</p><p>The other failure mode I see is teams treating fine-tuning as a way to make the model more reliable. It isn't. If your base prompting produces inconsistent outputs, fine-tuning on inconsistent data will produce a model that is consistently wrong in a new way. Garbage in, garbage out applies here with more force than almost anywhere else in the stack, because the errors get baked in rather than surfaced at inference time where you can catch and fix them. Prompting failures are visible and fast to iterate on. Fine-tuning failures are slow, expensive, and sometimes subtle enough that you don't notice them until they're in production.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>My rule of thumb, applied on actual client projects: if you haven't spent at least two weeks seriously iterating on your system prompt, trying chain-of-thought, trying few-shot examples, and testing structured output constraints — you have not yet earned the right to start a fine-tuning conversation. That sounds harsh, but it saves months. The teams that push back hardest on this advice are, almost without exception, the ones who come back three months later having fine-tuned a model, realized the prompt engineering work still needed to happen anyway to get training data quality up, and ended up doing both in the worst possible order.</p>"
+      }
+    ],
+    "block_signature": [
+      "callout",
+      "prose",
+      "prose",
+      "prose"
+    ],
+    "inspired_by": null,
+    "og_image": "stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting-hero.png"
   }
 ]
