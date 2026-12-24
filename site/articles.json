@@ -8226,5 +8226,105 @@
     ],
     "inspired_by": null,
     "og_image": "stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting-hero.png"
+  },
+  {
+    "slug": "how-to-structure-multi-agent-workflows-that-actually-finish",
+    "title": "How to Structure Multi-Agent Workflows That Actually Finish",
+    "dek": "A concrete guide to orchestrating agent crews without losing control of what they're doing.",
+    "date": "2026-12-24",
+    "published_at": "2026-12-24T12:10:25.115650+00:00",
+    "technique": "Agentic Workflows & Multi-Agent Orchestration",
+    "archetype": "how-to",
+    "skin": "checklist",
+    "tags": [
+      "agents",
+      "multi-agent",
+      "orchestration",
+      "agentic-workflows",
+      "llm-ops"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most multi-agent systems don't fail because the models are bad. They fail because nobody decided who's in charge. You get agents calling each other in circles, tasks duplicated across roles, and a final output that's confident but wrong. Before you wire up a second agent, you need a clear answer to three questions: what is the unit of work, who owns it, and what does done look like.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Multi-Agent Orchestration Flow",
+        "image": "how-to-structure-multi-agent-workflows-that-actually-finish-diagram-1.png",
+        "alt": "Define Task → Orchestrator Routes → Specialist Agent → Tool Call → Result Validated → Output Returned"
+      },
+      {
+        "type": "list",
+        "heading": "Before You Add Another Agent",
+        "items": [
+          {
+            "title": "One agent, one responsibility",
+            "detail": "If you can't describe what an agent does in a single sentence, split it further or merge it with another. Vague roles produce vague outputs."
+          },
+          {
+            "title": "Define the handoff contract",
+            "detail": "Every agent-to-agent message should have a fixed schema. Free-form string passing between agents is how you get silent failures that only surface three steps later."
+          },
+          {
+            "title": "Set a max-steps budget per task",
+            "detail": "Without a hard ceiling on iterations, a stuck agent will happily spin until your API bill does the stopping. Set it explicitly, not as an afterthought."
+          },
+          {
+            "title": "Log at the edge, not just the end",
+            "detail": "Capture what each agent received and emitted at every handoff. End-to-end logging tells you what happened; edge logging tells you where it went wrong."
+          },
+          {
+            "title": "Test with a single-agent baseline first",
+            "detail": "If one agent with the right tools can't solve a simplified version of the task, adding more agents won't fix the reasoning gap — it'll just spread it around."
+          }
+        ]
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "crewAIInc/crewAI",
+          "url": "https://github.com/crewAIInc/crewAI",
+          "note": "Framework for orchestrating role-playing, autonomous agent crews."
+        },
+        "usage_note": "I reach for crewAI when the problem maps naturally to roles — research, drafting, review — and I want declarative crew setup without hand-rolling the orchestration loop.",
+        "code_example": {
+          "language": "python",
+          "code": "from crewai import Agent, Task, Crew, Process\n\nresearcher = Agent(\n    role=\"Market Researcher\",\n    goal=\"Find recent pricing data for enterprise SaaS tools in DACH region\",\n    backstory=\"You are a thorough analyst who cites sources and flags gaps.\",\n    verbose=True,\n    allow_delegation=False,\n)\n\nwriter = Agent(\n    role=\"Report Writer\",\n    goal=\"Summarise research into a one-page executive brief\",\n    backstory=\"You write clearly for non-technical finance audiences.\",\n    verbose=True,\n    allow_delegation=False,\n)\n\nresearch_task = Task(\n    description=\"Gather pricing tiers for the top 5 CRM tools sold in Switzerland.\",\n    expected_output=\"A structured list with vendor, tier name, and monthly CHF price.\",\n    agent=researcher,\n)\n\nwrite_task = Task(\n    description=\"Turn the research into a 300-word executive brief.\",\n    expected_output=\"A clean brief with a recommendation paragraph at the end.\",\n    agent=writer,\n)\n\ncrew = Crew(\n    agents=[researcher, writer],\n    tasks=[research_task, write_task],\n    process=Process.sequential,\n)\n\nresult = crew.kickoff()\nprint(result)"
+        },
+        "example_output": "## CRM Pricing Brief — DACH Region\n\nVendor         | Tier       | Monthly (CHF)\nSalesforce     | Enterprise | 350\nHubSpot        | Pro        | 180\nPipedrive      | Advanced   | 49\n...\n\nRecommendation: For SMEs under 50 seats, Pipedrive offers the strongest price-to-feature ratio in the Swiss market. Larger organisations with existing Salesforce infrastructure should evaluate the migration cost before switching.\n\n[Research task completed in 2 steps. Write task completed in 1 step.]"
+      },
+      {
+        "type": "list",
+        "heading": "LangGraph vs crewAI — When to Pick Which",
+        "items": [
+          {
+            "title": "Use crewAI for role-driven pipelines",
+            "detail": "If the mental model is 'a team of specialists working a brief,' crewAI's declarative API maps to that cleanly. Setup is fast and readable."
+          },
+          {
+            "title": "Use LangGraph for conditional logic",
+            "detail": "Any time an agent's next step depends on the output of the previous one — retry loops, approval gates, branching paths — LangGraph gives you explicit control over that routing."
+          },
+          {
+            "title": "Prefer LangGraph in production systems",
+            "detail": "State is typed, transitions are inspectable, and you can checkpoint mid-graph. That matters when you need to debug a failure at step 7 of 12."
+          }
+        ]
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "diagram",
+      "list",
+      "code_project",
+      "list"
+    ],
+    "inspired_by": {
+      "title": "OpenAI Best Practices for Persistent Mode, Skydive and Dots",
+      "url": "https://latent.space/p/openai-agentic-modes/",
+      "source": "Latent Space"
+    },
+    "og_image": "how-to-structure-multi-agent-workflows-that-actually-finish-hero.png"
   }
 ]

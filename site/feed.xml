@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>How to Structure Multi-Agent Workflows That Actually Finish</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-structure-multi-agent-workflows-that-actually-finish.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-structure-multi-agent-workflows-that-actually-finish.html</guid>
+    <pubDate>Thu, 24 Dec 2026 12:10:25 +0000</pubDate>
+    <description>A concrete guide to orchestrating agent crews without losing control of what they're doing.</description>
+    <category>agents</category><category>multi-agent</category><category>orchestration</category><category>agentic-workflows</category><category>llm-ops</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-to-structure-multi-agent-workflows-that-actually-finish-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Stop Reaching for Fine-Tuning Before You've Exhausted Prompting</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/stop-reaching-for-fine-tuning-before-you-ve-exhausted-prompting.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Tue, 17 Nov 2026 14:09:21 +0000</pubDate>
     <description>A practical decision framework so you stop reaching for fine-tuning when a well-structured prompt would do the job.</description>
     <category>fine-tuning</category><category>prompting</category><category>model-selection</category><category>llm-ops</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/fine-tuning-vs-prompting-how-to-choose-before-you-commit-2-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Prompt Engineering Is Not a Skill Gap. It's a Design Problem.</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-not-a-skill-gap-it-s-a-design-problem.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-engineering-is-not-a-skill-gap-it-s-a-design-problem.html</guid>
-    <pubDate>Mon, 16 Nov 2026 13:23:59 +0000</pubDate>
-    <description>Most teams treat prompts as afterthoughts. Here's why that framing costs you more than any model upgrade ever will.</description>
-    <category>prompt-engineering</category><category>llm-design</category><category>reliability</category><category>enterprise-ai</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-engineering-is-not-a-skill-gap-it-s-a-design-problem-hero.png" type="image/png"/>
   </item>
 </channel></rss>
