@@ -8326,5 +8326,52 @@
       "source": "Latent Space"
     },
     "og_image": "how-to-structure-multi-agent-workflows-that-actually-finish-hero.png"
+  },
+  {
+    "slug": "rag-stop-fine-tuning-when-you-just-need-fresh-context",
+    "title": "RAG: Stop Fine-Tuning When You Just Need Fresh Context",
+    "dek": "Retrieval-Augmented Generation is a retrieval problem first and an LLM problem second — get that order right.",
+    "date": "2026-12-25",
+    "published_at": "2026-12-25T11:58:42.871765+00:00",
+    "technique": "Retrieval-Augmented Generation (RAG)",
+    "archetype": "quick-hit",
+    "skin": "minimal",
+    "tags": [
+      "rag",
+      "retrieval",
+      "vector-search",
+      "llm-architecture"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Most teams reach for RAG because their model doesn't know something — a private document, last week's pricing, an internal policy. That's the right instinct. Where they go wrong is treating the retrieval layer as an afterthought. They stand up a vector store, embed everything in one giant batch, and then spend weeks tweaking prompts trying to fix answers that were already broken before the LLM ever saw them. Garbage in, garbage out applies here as much as anywhere. If your retrieved chunks are too long, overlap the wrong content, or come from documents that were never chunked with query intent in mind, no amount of prompt engineering saves you.</p><p>The practical thing to internalize: RAG is two separate systems that happen to be chained together. The first is a search system — it needs evaluation, recall metrics, and iteration just like any search product. The second is a generation system that summarizes and reasons over what the first one returns. Treat them independently in development, test them independently, and you'll find bugs much faster. The failure mode I see most in production is teams who can't tell whether a bad answer is a retrieval failure or a generation failure — because they never separated the two.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "run-llama/llama_index",
+          "url": "https://github.com/run-llama/llama_index",
+          "note": "Data framework for building RAG pipelines over private data."
+        },
+        "usage_note": "I use LlamaIndex when I need a full pipeline fast — ingestion, chunking, embedding, and query all wired together without glue code.",
+        "code_example": {
+          "language": "python",
+          "code": "from llama_index.core import VectorStoreIndex, SimpleDirectoryReader\nfrom llama_index.core.node_parser import SentenceSplitter\nfrom llama_index.core import Settings\nfrom llama_index.llms.openai import OpenAI\nfrom llama_index.embeddings.openai import OpenAIEmbedding\n\nSettings.llm = OpenAI(model=\"gpt-4o-mini\")\nSettings.embed_model = OpenAIEmbedding(model=\"text-embedding-3-small\")\nSettings.node_parser = SentenceSplitter(chunk_size=512, chunk_overlap=64)\n\ndocuments = SimpleDirectoryReader(\"./docs\").load_data()\nindex = VectorStoreIndex.from_documents(documents)\n\nquery_engine = index.as_query_engine(similarity_top_k=4)\nresponse = query_engine.query(\n    \"What is the data retention policy for EU customers?\"\n)\nprint(response)"
+        },
+        "example_output": "Based on the uploaded policy documents, EU customer data is retained\nfor a maximum of 24 months from the last active session, after which\nit is purged in accordance with GDPR Article 17. Backups are cleared\nwithin 30 days of the primary deletion event."
+      },
+      {
+        "type": "prose",
+        "html": "<p>One thing worth saying plainly: RAG is not a substitute for a well-structured knowledge base. If your source documents are inconsistent, contradictory, or poorly maintained, RAG will faithfully retrieve that mess and hand it to your LLM. The model will do its best to synthesize it, and the result will be confidently wrong. The boring, unsexy part of a good RAG system is often document curation — deciding what goes in, in what form, and how often it gets refreshed. That work happens before you write a single line of code.</p>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose"
+    ],
+    "inspired_by": null,
+    "og_image": "rag-stop-fine-tuning-when-you-just-need-fresh-context-hero.png"
   }
 ]

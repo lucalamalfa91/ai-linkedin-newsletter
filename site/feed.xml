@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>RAG: Stop Fine-Tuning When You Just Need Fresh Context</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/rag-stop-fine-tuning-when-you-just-need-fresh-context.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/rag-stop-fine-tuning-when-you-just-need-fresh-context.html</guid>
+    <pubDate>Fri, 25 Dec 2026 11:58:42 +0000</pubDate>
+    <description>Retrieval-Augmented Generation is a retrieval problem first and an LLM problem second — get that order right.</description>
+    <category>rag</category><category>retrieval</category><category>vector-search</category><category>llm-architecture</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/rag-stop-fine-tuning-when-you-just-need-fresh-context-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>How to Structure Multi-Agent Workflows That Actually Finish</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/how-to-structure-multi-agent-workflows-that-actually-finish.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-to-structure-multi-agent-workflows-that-actually-finish.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Thu, 19 Nov 2026 14:10:11 +0000</pubDate>
     <description>Most agentic workflows fail at coordination, not capability — here's how to structure them so they don't.</description>
     <category>agents</category><category>multi-agent</category><category>orchestration</category><category>agentic-workflows</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/multi-agent-orchestration-what-actually-breaks-in-practice-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Fine-Tuning vs. Prompting: How to Choose Before You Commit</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/fine-tuning-vs-prompting-how-to-choose-before-you-commit-2.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/fine-tuning-vs-prompting-how-to-choose-before-you-commit-2.html</guid>
-    <pubDate>Tue, 17 Nov 2026 14:09:21 +0000</pubDate>
-    <description>A practical decision framework so you stop reaching for fine-tuning when a well-structured prompt would do the job.</description>
-    <category>fine-tuning</category><category>prompting</category><category>model-selection</category><category>llm-ops</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/fine-tuning-vs-prompting-how-to-choose-before-you-commit-2-hero.png" type="image/png"/>
   </item>
 </channel></rss>
