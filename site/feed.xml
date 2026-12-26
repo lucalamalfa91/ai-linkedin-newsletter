@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>How I Cut an Enterprise Client's LLM Bill by 60% Without Touching the Model</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/how-i-cut-an-enterprise-client-s-llm-bill-by-60-without-touching-the-model.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/how-i-cut-an-enterprise-client-s-llm-bill-by-60-without-touching-the-model.html</guid>
+    <pubDate>Sat, 26 Dec 2026 11:29:27 +0000</pubDate>
+    <description>Prompt caching is unglamorous, takes an afternoon to implement, and pays for itself within days.</description>
+    <category>prompt-caching</category><category>cost-optimization</category><category>anthropic</category><category>enterprise</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/how-i-cut-an-enterprise-client-s-llm-bill-by-60-without-touching-the-model-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>RAG: Stop Fine-Tuning When You Just Need Fresh Context</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/rag-stop-fine-tuning-when-you-just-need-fresh-context.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/rag-stop-fine-tuning-when-you-just-need-fresh-context.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Fri, 20 Nov 2026 13:52:49 +0000</pubDate>
     <description>A field note on what actually breaks when you build RAG for enterprise clients — and what doesn't.</description>
     <category>rag</category><category>retrieval</category><category>knowledge-bases</category><category>production</category><category>llm</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/rag-is-not-magic-what-i-learned-wiring-it-up-for-real-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Multi-Agent Orchestration: What Actually Breaks in Practice</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/multi-agent-orchestration-what-actually-breaks-in-practice.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/multi-agent-orchestration-what-actually-breaks-in-practice.html</guid>
-    <pubDate>Thu, 19 Nov 2026 14:10:11 +0000</pubDate>
-    <description>Most agentic workflows fail at coordination, not capability — here's how to structure them so they don't.</description>
-    <category>agents</category><category>multi-agent</category><category>orchestration</category><category>agentic-workflows</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/multi-agent-orchestration-what-actually-breaks-in-practice-hero.png" type="image/png"/>
   </item>
 </channel></rss>

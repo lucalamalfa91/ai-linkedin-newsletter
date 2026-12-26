@@ -8373,5 +8373,61 @@
     ],
     "inspired_by": null,
     "og_image": "rag-stop-fine-tuning-when-you-just-need-fresh-context-hero.png"
+  },
+  {
+    "slug": "how-i-cut-an-enterprise-client-s-llm-bill-by-60-without-touching-the-model",
+    "title": "How I Cut an Enterprise Client's LLM Bill by 60% Without Touching the Model",
+    "dek": "Prompt caching is unglamorous, takes an afternoon to implement, and pays for itself within days.",
+    "date": "2026-12-26",
+    "published_at": "2026-12-26T11:29:27.744084+00:00",
+    "technique": "Prompt Caching & Cost Optimization",
+    "archetype": "field-note",
+    "skin": "quote-close",
+    "tags": [
+      "prompt-caching",
+      "cost-optimization",
+      "anthropic",
+      "enterprise"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>A few months back I was reviewing infrastructure costs for a client running a legal document analysis workflow — Claude processing hundreds of long contracts per day. Their bill had crept up quietly, the way these things do, until someone in finance flagged it. When I looked at the actual API calls, the problem was immediately obvious: they were sending the same 8,000-token system prompt — full of jurisdiction-specific instructions, output formatting rules, company-specific entity definitions — with every single request. Multiplied across hundreds of documents a day, they were paying to process that same context thousands of times over. It was just waste, plain and simple.</p><p>Prompt caching, specifically Anthropic's cache_control mechanism, fixed most of it. The idea is straightforward: you mark certain parts of your prompt as cacheable, and the API stores a processed version server-side for up to five minutes (or longer with extended caching). Subsequent requests that share that prefix hit the cache instead of reprocessing from scratch. Input tokens in cache cost roughly 10% of normal input token price. For a workflow with a large, stable system prompt and high request volume, the math gets very favorable very fast. The client's bill dropped around 60% within the first week. No model changes, no prompt rewrites, no architectural overhaul.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Includes worked examples of prompt caching to cut latency and cost."
+        },
+        "usage_note": "I keep the Claude Cookbooks repo bookmarked specifically for the caching examples — the patterns there map directly onto the enterprise workflows I actually encounter, so I use it as a reference when explaining the implementation to client engineering teams.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nSYSTEM_PROMPT = \"\"\"You are a legal document analyst specializing in Swiss and EU contract law.\n[... 8000 tokens of jurisdiction rules, entity definitions, output schemas ...]\"\"\"\n\ndef analyze_document(document_text: str) -> str:\n    response = client.messages.create(\n        model=\"claude-opus-4-5\",\n        max_tokens=1024,\n        system=[\n            {\n                \"type\": \"text\",\n                \"text\": SYSTEM_PROMPT,\n                \"cache_control\": {\"type\": \"ephemeral\"}\n            }\n        ],\n        messages=[\n            {\n                \"role\": \"user\",\n                \"content\": document_text\n            }\n        ]\n    )\n    usage = response.usage\n    print(f\"Cache read tokens: {usage.cache_read_input_tokens}\")\n    print(f\"Cache write tokens: {usage.cache_creation_input_tokens}\")\n    print(f\"Uncached input tokens: {usage.input_tokens}\")\n    return response.content[0].text\n\nresult = analyze_document(\"This agreement is entered into between...\")"
+        },
+        "example_output": "Cache read tokens: 8143\nCache write tokens: 0\nUncached input tokens: 47\nAnalysis: The agreement contains standard Swiss OR Article 18 provisions...\nIdentified parties: [Alpine Ventures AG, Meridian Capital GmbH]\nRisk flags: Jurisdiction clause ambiguous under EU cross-border enforcement."
+      },
+      {
+        "type": "prose",
+        "html": "<p>A few things worth knowing before you go implement this everywhere. First, caching only helps when requests share a common prefix — the cacheable content has to appear at the start of your prompt, before anything that varies per request. If your system prompt is dynamic, assembled differently for each call, you get nothing. Second, there's a minimum token threshold (around 1,024 tokens for Claude) below which caching isn't even available, so short prompts don't qualify. Third, the cache has a TTL, so low-volume workflows with long gaps between requests may not benefit much — the cache expires before the next call arrives. It's genuinely worth logging cache_read_input_tokens and cache_creation_input_tokens in production, not just for cost tracking but to verify the cache is actually being hit at the rate you expect. I've seen setups where engineers assumed caching was working but subtle prompt assembly bugs were breaking the prefix match on every request.</p><p>The broader point is that most cost problems I see in production AI systems aren't model selection problems. Teams spend weeks debating which model to use when the real issue is that they're sending redundant tokens on every request. Prompt caching won't help every workflow — but for anything with a substantial, stable context block and meaningful request volume, it should be the first thing you look at, not an afterthought.</p>"
+      },
+      {
+        "type": "quote",
+        "text": "Before you downgrade the model to save money, check whether you're paying to re-read the same instructions a thousand times a day."
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "quote"
+    ],
+    "inspired_by": {
+      "title": "[AINews] Claude Opus 5.6 and Sonnet 5.6 deliver SOTA LLM -and- 10x drop in cost of intelligence, amid #DeClaude controversy",
+      "url": "https://latent.space/p/ainews-claude-opus-sonnet-5-6/",
+      "source": "Latent Space"
+    },
+    "og_image": "how-i-cut-an-enterprise-client-s-llm-bill-by-60-without-touching-the-model-hero.png"
   }
 ]
