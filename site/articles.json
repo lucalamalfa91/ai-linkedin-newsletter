@@ -8429,5 +8429,79 @@
       "source": "Latent Space"
     },
     "og_image": "how-i-cut-an-enterprise-client-s-llm-bill-by-60-without-touching-the-model-hero.png"
+  },
+  {
+    "slug": "structured-outputs-vs-tool-use-pick-the-right-primitive",
+    "title": "Structured Outputs vs Tool Use: Pick the Right Primitive",
+    "dek": "Two ways to make LLMs do precise work — knowing which to reach for saves you a week of debugging.",
+    "date": "2026-12-30",
+    "published_at": "2026-12-30T12:35:59.581779+00:00",
+    "technique": "Structured Outputs & Tool Use",
+    "archetype": "comparison",
+    "skin": "side-by-side",
+    "tags": [
+      "structured-outputs",
+      "tool-use",
+      "agents",
+      "reliability",
+      "mcp"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Here is a distinction that gets blurred constantly in enterprise projects: structured outputs and tool use are not the same thing, and they are not interchangeable. Structured outputs are about <em>shape</em> — you want the model's response to conform to a schema you control, so you can parse it without fragile regex. Tool use is about <em>action</em> — you want the model to call something external, receive a result, and reason further. Conflating them leads to architectures that are either over-engineered (using full tool-call machinery to extract a JSON blob) or dangerously under-engineered (using a schema-constrained response when the model actually needs live data to answer correctly).</p><p>The cleaner mental model: structured outputs terminate the reasoning step. Tool use extends it. When a model returns a structured object, you are done — your application code takes over. When a model calls a tool, it is mid-thought; it needs the result to finish. That difference in control flow shapes everything downstream, from latency budgets to error handling to how you test the system.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "anthropics/claude-cookbooks",
+          "url": "https://github.com/anthropics/claude-cookbooks",
+          "note": "Tool-use and structured-output recipes (calculators, SQL, customer service agents)."
+        },
+        "usage_note": "I reach for the Claude cookbook recipes when I need a reference implementation quickly — the tool-use and structured-output examples are concrete enough to adapt in an afternoon rather than starting from scratch.",
+        "code_example": {
+          "language": "python",
+          "code": "import anthropic\nimport json\n\nclient = anthropic.Anthropic()\n\n# --- Structured output: extract a typed object, no external call needed ---\nextraction_prompt = \"\"\"Extract the invoice details from this text:\n'Invoice #1042 from Acme GmbH, dated 2025-06-01, total CHF 4800.'\"\"\"\n\nresponse = client.messages.create(\n    model=\"claude-opus-4-5\",\n    max_tokens=256,\n    tools=[\n        {\n            \"name\": \"record_invoice\",\n            \"description\": \"Record structured invoice data\",\n            \"input_schema\": {\n                \"type\": \"object\",\n                \"properties\": {\n                    \"invoice_number\": {\"type\": \"string\"},\n                    \"vendor\": {\"type\": \"string\"},\n                    \"date\": {\"type\": \"string\"},\n                    \"amount_chf\": {\"type\": \"number\"}\n                },\n                \"required\": [\"invoice_number\", \"vendor\", \"date\", \"amount_chf\"]\n            }\n        }\n    ],\n    tool_choice={\"type\": \"tool\", \"name\": \"record_invoice\"},\n    messages=[{\"role\": \"user\", \"content\": extraction_prompt}]\n)\n\ninvoice = response.content[0].input\nprint(json.dumps(invoice, indent=2))"
+        },
+        "example_output": "{\n  \"invoice_number\": \"1042\",\n  \"vendor\": \"Acme GmbH\",\n  \"date\": \"2025-06-01\",\n  \"amount_chf\": 4800\n}"
+      },
+      {
+        "type": "prose",
+        "html": "<p>Notice what happened above: I used a tool definition to enforce structure, but <code>tool_choice</code> is pinned to that one tool and there is no actual function being called — the model never leaves the reasoning step, it just fills a schema. This is a common pattern. It works well. But it is worth being honest about what it is: structured extraction dressed in tool-call clothes. The moment you need the model to actually <em>do</em> something with that invoice — look up the vendor in your ERP, check a currency rate, trigger a payment workflow — you need real tool use, with a real dispatch loop. That is a different beast. The model may call tools in sequence, results feed back into context, and you need to handle partial failures, retries, and the possibility that the model asks for a tool you forgot to implement.</p><p>MCP (Model Context Protocol) pushes this further by standardising how tools are exposed to models across different hosts. Instead of wiring tool definitions by hand into every application, you run a server that declares its capabilities once, and any MCP-compatible client can discover and call them. The reference server implementations below show what that looks like in practice — a filesystem server, a database server, a web-fetch server, each exposing a clean set of typed tools. The trade-off is indirection: you gain reusability and separation of concerns, but you add a network hop and a protocol layer. For single-purpose scripts, that is overhead you do not need. For a multi-agent system where five different workflows all need database access, centralising the tool definitions in an MCP server is worth it.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "Structured Output vs Tool Use: When to Use Which",
+        "image": "structured-outputs-vs-tool-use-pick-the-right-primitive-diagram-1.png",
+        "alt": "Comparison: Aspect, Structured Output, Tool Use"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "modelcontextprotocol/servers",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "note": "Reference MCP server implementations that expose tools to LLMs."
+        },
+        "usage_note": "I use the MCP reference servers when a client wants a proof-of-concept multi-agent setup fast — running the filesystem or fetch server locally lets me demonstrate real tool use without building mock APIs.",
+        "code_example": {
+          "language": "python",
+          "code": "# Using the MCP Python SDK to connect to a reference server and call a tool\nimport asyncio\nfrom mcp import ClientSession, StdioServerParameters\nfrom mcp.client.stdio import stdio_client\n\nserver_params = StdioServerParameters(\n    command=\"uvx\",\n    args=[\"mcp-server-fetch\"],  # reference fetch server from modelcontextprotocol/servers\n)\n\nasync def fetch_via_mcp(url: str) -> str:\n    async with stdio_client(server_params) as (read, write):\n        async with ClientSession(read, write) as session:\n            await session.initialize()\n            tools = await session.list_tools()\n            print(f\"Available tools: {[t.name for t in tools.tools]}\")\n\n            result = await session.call_tool(\n                \"fetch\",\n                arguments={\"url\": url, \"max_length\": 2000}\n            )\n            return result.content[0].text\n\ncontent = asyncio.run(fetch_via_mcp(\"https://example.com\"))\nprint(content[:300])"
+        },
+        "example_output": "Available tools: ['fetch']\n<!doctype html>\n<html>\n<head>\n    <title>Example Domain</title>\n    ...\n</head>\n<body>\n    <h1>Example Domain</h1>\n    <p>This domain is for use in illustrative examples...</p>\n</body>\n</html>"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "code_project",
+      "prose",
+      "diagram",
+      "code_project"
+    ],
+    "inspired_by": {
+      "title": "Datasette video advent calendar retrospective",
+      "url": "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/",
+      "source": "Simon Willison"
+    },
+    "og_image": "structured-outputs-vs-tool-use-pick-the-right-primitive-hero.png"
   }
 ]
