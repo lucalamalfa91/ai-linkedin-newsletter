@@ -4,6 +4,14 @@
   <link>https://ai-linkedin-newsletter.vercel.app/</link>
   <description>Practical AI architecture, one technique at a time — by Luca La Malfa.</description>
   <item>
+    <title>MCP: A Standard Wiring Layer for Tools, Data, and Agents</title>
+    <link>https://ai-linkedin-newsletter.vercel.app/posts/mcp-a-standard-wiring-layer-for-tools-data-and-agents.html</link>
+    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/mcp-a-standard-wiring-layer-for-tools-data-and-agents.html</guid>
+    <pubDate>Sat, 02 Jan 2027 11:59:19 +0000</pubDate>
+    <description>How Model Context Protocol finally gives AI systems a consistent way to talk to the world outside the model.</description>
+    <category>mcp</category><category>agents</category><category>tool-use</category><category>integration</category><category>architecture</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/mcp-a-standard-wiring-layer-for-tools-data-and-agents-hero.png" type="image/png"/>
+  </item>
+  <item>
     <title>Structured Outputs vs Tool Use: Pick the Right Primitive</title>
     <link>https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-primitive.html</link>
     <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/structured-outputs-vs-tool-use-pick-the-right-primitive.html</guid>
@@ -234,13 +242,5 @@
     <pubDate>Mon, 23 Nov 2026 15:44:27 +0000</pubDate>
     <description>Two ways to make LLMs machine-readable — they're not interchangeable, and choosing wrong costs you.</description>
     <category>structured-outputs</category><category>tool-use</category><category>agents</category><category>reliability</category><category>mcp</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/structured-outputs-vs-tool-use-pick-the-right-abstraction-hero.png" type="image/png"/>
-  </item>
-  <item>
-    <title>Prompt Caching: How to Stop Paying for the Same Tokens Twice</title>
-    <link>https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-how-to-stop-paying-for-the-same-tokens-twice-2.html</link>
-    <guid isPermaLink="true">https://ai-linkedin-newsletter.vercel.app/posts/prompt-caching-how-to-stop-paying-for-the-same-tokens-twice-2.html</guid>
-    <pubDate>Sat, 21 Nov 2026 13:16:39 +0000</pubDate>
-    <description>A systematic look at prompt caching mechanics, where it actually saves money, and where it quietly fails you.</description>
-    <category>prompt-caching</category><category>cost-optimization</category><category>inference</category><category>anthropic</category><enclosure url="https://ai-linkedin-newsletter.vercel.app/posts/images/prompt-caching-how-to-stop-paying-for-the-same-tokens-twice-2-hero.png" type="image/png"/>
   </item>
 </channel></rss>

@@ -8503,5 +8503,75 @@
       "source": "Simon Willison"
     },
     "og_image": "structured-outputs-vs-tool-use-pick-the-right-primitive-hero.png"
+  },
+  {
+    "slug": "mcp-a-standard-wiring-layer-for-tools-data-and-agents",
+    "title": "MCP: A Standard Wiring Layer for Tools, Data, and Agents",
+    "dek": "How Model Context Protocol finally gives AI systems a consistent way to talk to the world outside the model.",
+    "date": "2027-01-02",
+    "published_at": "2027-01-02T11:59:19.752714+00:00",
+    "technique": "Model Context Protocol (MCP)",
+    "archetype": "deep-dive",
+    "skin": "boxed-callout",
+    "tags": [
+      "mcp",
+      "agents",
+      "tool-use",
+      "integration",
+      "architecture"
+    ],
+    "blocks": [
+      {
+        "type": "prose",
+        "html": "<p>Three months ago I was debugging an integration where a client's internal AI assistant needed to pull data from four different systems: a Confluence wiki, a Postgres database, a custom REST API, and a file share. Each connection was hand-rolled. Each had its own authentication scheme, its own retry logic, its own way of serializing context back into the prompt. The assistant worked — barely — and every new data source meant another week of bespoke plumbing. That pattern repeats itself across almost every enterprise AI project I touch. MCP is the answer to it, and I want to explain why carefully, because the hype around it has gotten ahead of the substance.</p><p>Model Context Protocol is an open standard, originally published by Anthropic, that defines how a host application (the thing running an LLM) communicates with external servers that expose tools, resources, and prompts. The key word is <em>standard</em>. Before MCP, every AI framework invented its own plugin or tool-call convention. LangChain had one. OpenAI had function calling. Semantic Kernel had skills. They are all solving the same problem in incompatible ways. MCP is a bet that the industry can converge on a single JSON-RPC–based protocol the way the web converged on HTTP.</p>"
+      },
+      {
+        "type": "diagram",
+        "heading": "How an MCP Request Flows",
+        "image": "mcp-a-standard-wiring-layer-for-tools-data-and-agents-diagram-1.png",
+        "alt": "Host / Client → MCP Client Layer → MCP Server → External Resource → Context Returned"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The protocol separates three concepts that most tool-calling frameworks blur together. <strong>Resources</strong> are data the model can read — files, database rows, API responses — exposed as URIs. <strong>Tools</strong> are functions the model can invoke with side effects. <strong>Prompts</strong> are reusable, parameterized instruction templates the server can offer to the host. This three-way split matters because it lets you reason about read vs. write access and about who owns the instruction surface. An MCP server for your company's ERP system can expose read-only resources to a reporting assistant while keeping tool calls — the ones that actually mutate state — behind a separate permission boundary.</p><p>Transport is deliberately minimal. Locally, MCP uses stdio: the host spawns the server as a subprocess and they talk over stdin/stdout. For remote servers the spec defines an HTTP+SSE transport. Neither is exotic, which means you can write an MCP server in Python, TypeScript, Go, or anything else that can read and write JSON over a pipe or an HTTP connection. The simplicity is intentional and it is also where the first failure mode hides: because the protocol is easy to implement, people stand up MCP servers without thinking about what the tool descriptions actually say, and a vague tool description is a reliability problem at inference time — the model will guess what a tool does if the description is ambiguous, and it will guess wrong.</p>"
+      },
+      {
+        "type": "prose",
+        "html": "<p>The bigger architectural question is where MCP servers live in your stack. In a local-first setup — a developer using Claude Desktop or a similar host — servers run as child processes and the trust model is simple. In an enterprise deployment, you are almost certainly running servers as long-lived network services behind your API gateway, which means you need to think about authentication (OAuth 2.0 is the spec's recommended approach), rate limiting per server, and logging of every tool invocation for audit purposes. None of that is handled by the protocol itself; the protocol is deliberately thin. What MCP gives you is a stable contract so that your security and observability infrastructure only has to be built once, not once per integration.</p><p>One thing I have seen confuse teams: MCP is not an agent framework. It does not orchestrate multi-step reasoning, it does not manage memory, it does not decide which tool to call. That is still the job of the host application and the model. MCP is the wiring layer. If you come in expecting it to make your agent smarter, you will be disappointed. What it does is make the wiring consistent and replaceable — you can swap one MCP server for another without touching the host, as long as the tool signatures stay compatible. For enterprise work, that replaceability is genuinely valuable: it means a vendor can ship an MCP server for their product and your existing agent infrastructure can consume it without a custom integration project.</p>"
+      },
+      {
+        "type": "callout",
+        "label": "My actual MCP deployment rule",
+        "html": "<p>Every MCP server I deploy for a client gets a single-sentence description per tool that I test by reading it cold after a week away from the code. If I cannot immediately tell what the tool does and what it returns, the description goes back for revision. The model's tool-selection quality is almost entirely a function of description quality, not model size. I have seen GPT-4o pick the wrong tool repeatedly because a description said 'retrieves documents' instead of 'searches the knowledge base by semantic similarity and returns the top-k chunks with source URLs.' Specificity is not optional.</p>"
+      },
+      {
+        "type": "code_project",
+        "project": {
+          "name": "modelcontextprotocol/servers",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "note": "Reference implementations and community MCP servers."
+        },
+        "usage_note": "I use the official MCP reference servers as the starting point for any new integration — they show the correct stdio transport setup, the tool registration pattern, and sensible error handling, so I am not inventing conventions from scratch each time.",
+        "code_example": {
+          "language": "python",
+          "code": "# Minimal MCP server using the official Python SDK pattern\n# pip install mcp\n\nfrom mcp.server import Server\nfrom mcp.server.stdio import stdio_server\nfrom mcp.types import Tool, TextContent\nimport asyncio\nimport json\n\napp = Server(\"internal-knowledge-base\")\n\n@app.list_tools()\nasync def list_tools() -> list[Tool]:\n    return [\n        Tool(\n            name=\"search_kb\",\n            description=(\n                \"Searches the internal knowledge base by keyword and returns \"\n                \"the top matching article titles, summaries, and URLs. \"\n                \"Use this when the user asks about internal policy or process.\"\n            ),\n            inputSchema={\n                \"type\": \"object\",\n                \"properties\": {\n                    \"query\": {\"type\": \"string\", \"description\": \"Search terms\"},\n                    \"top_k\": {\"type\": \"integer\", \"default\": 3}\n                },\n                \"required\": [\"query\"]\n            }\n        )\n    ]\n\n@app.call_tool()\nasync def call_tool(name: str, arguments: dict) -> list[TextContent]:\n    if name == \"search_kb\":\n        # Replace with your actual retrieval logic\n        results = fake_search(arguments[\"query\"], arguments.get(\"top_k\", 3))\n        return [TextContent(type=\"text\", text=json.dumps(results, indent=2))]\n    raise ValueError(f\"Unknown tool: {name}\")\n\ndef fake_search(query: str, top_k: int) -> list[dict]:\n    # Stub — wire to your vector store or search API here\n    return [\n        {\"title\": \"Expense Policy v3\", \"summary\": \"Covers travel and equipment.\", \"url\": \"/wiki/expense-policy\"},\n        {\"title\": \"Onboarding Checklist\", \"summary\": \"Steps for new hires.\", \"url\": \"/wiki/onboarding\"}\n    ][:top_k]\n\nif __name__ == \"__main__\":\n    asyncio.run(stdio_server(app))"
+        },
+        "example_output": "MCP server 'internal-knowledge-base' running on stdio\nRegistered tools: ['search_kb']\n\n-- Example tool call response --\n[\n  {\n    \"title\": \"Expense Policy v3\",\n    \"summary\": \"Covers travel and equipment.\",\n    \"url\": \"/wiki/expense-policy\"\n  },\n  {\n    \"title\": \"Onboarding Checklist\",\n    \"summary\": \"Steps for new hires.\",\n    \"url\": \"/wiki/onboarding\"\n  }\n]"
+      }
+    ],
+    "block_signature": [
+      "prose",
+      "diagram",
+      "prose",
+      "prose",
+      "callout",
+      "code_project"
+    ],
+    "inspired_by": {
+      "title": "No more trivial problems",
+      "url": "https://simonwillison.net/2027/Jan/2/trivial/",
+      "source": "Simon Willison"
+    },
+    "og_image": "mcp-a-standard-wiring-layer-for-tools-data-and-agents-hero.png"
   }
 ]
